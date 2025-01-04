@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { decrement, increment } from "./features/counter/counterSlice";
 import Navbar from "./components/navbar/Navbar";
+import LandingPage from "./pages/LandingPage";
 
 function App() {
   const count = useSelector(
@@ -12,6 +13,9 @@ function App() {
   return (
     <main className="h-screen w-full px-10 py-2">
       <Navbar />
+      <section>
+        <LandingPage />
+      </section>
     </main>
   );
 }
