@@ -4,7 +4,7 @@ const Navbar = () => {
   return (
     <header
       className="fixed  top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
-     bg-gradient-to-r rounded-lg from-[#E4EFFF] to-[#67AAFD] flex items-center justify-between"
+     bg-gradient-to-r rounded-2xl from-[#E4EFFF] to-[#67AAFD] flex items-center justify-between"
     >
       <aside className="flex items-center">
         <img src="mockMate_logo.png" alt="mockMate" className="w-36 h-auto" />
@@ -40,7 +40,8 @@ const Navbar = () => {
       <aside className=" absolute flex items-center right-[5%]">
         <Button
           variant="outline"
-          className="bg-[#3E77EA] text-[#FFF9F9] font-semibold rounded-3xl border-2 py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
+          className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+          py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
         >
           Get Started
         </Button>
