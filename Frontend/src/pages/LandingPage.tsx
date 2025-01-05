@@ -27,6 +27,7 @@ const CardInfo = [
 const LandingPage = () => {
   return (
     <div className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center">
+      {/* Hero Section */}
       <section
         id="Home"
         className="text-center flex flex-col justify-center items-center "
@@ -50,7 +51,7 @@ const LandingPage = () => {
           Welcome to the future of interview preparation
         </p>
 
-        <div className="mt-10 p-2  grid md:grid-cols-3 grid-col-1 md:grid cols-3 gap-8">
+        <div className="mt-5 p-0  grid md:grid-cols-3 grid-col-1 md:grid cols-3 gap-8">
           {CardInfo.map((features, index) => (
             <Card
               key={index}
@@ -86,8 +87,116 @@ const LandingPage = () => {
           ))}
         </div>
       </section>
+      {/* How to Kick Off Section */}
+      <section className="py-10 mt-10">
+        <h2 className="text-[28px] sm:text-[32px] md:text-[40px] font-semibold text-center mb-6">
+          How to kick off your Preparation
+        </h2>
 
-      <section className="bg-gray-100 py-10 mt-10"></section>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-10 items-center justify-items-center relative">
+          {/* Step 1 */}
+          <div className="w-full max-w-[232px] flex flex-col items-center relative text-center">
+            <p className="font-medium text-[18px] md:text-[20px]">
+              Complete Profile
+            </p>
+            <p className="text-sm md:text-base mt-1">
+              Update profile details and your skills
+            </p>
+            <div
+              className="flex items-center justify-center font-bold mb-10
+          w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] bg-[#67AAFD] rounded-full"
+            >
+              01
+            </div>
+            <div className=" absolute right-[-30%] top-[60%] transform scale-y-[-1] -rotate-45">
+              <img
+                src="curved-arrow.png"
+                alt="curved-arrow"
+                className="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px] "
+              />
+            </div>
+          </div>
+
+          {/* Step 2 */}
+          <div className="w-full max-w-[232px] flex flex-col items-center relative text-center">
+            <div
+              className="flex items-center justify-center font-bold mt-[50%]
+          w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] bg-[#67AAFD] rounded-full"
+            >
+              02
+            </div>
+            <p className="font-medium text-[18px] md:text-[20px] mt-2">
+              Schedule Interview
+            </p>
+            <p className="text-sm md:text-base mt-1">
+              Choose your type, experience level, and share your interview focus
+            </p>
+            <div className="absolute right-[-40%] top-[30%] transform rotate-45">
+              <img
+                src="curved-arrow.png"
+                alt="curved-arrow"
+                className="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px]"
+              />
+            </div>
+          </div>
+
+          {/* Step 3 */}
+          <div className="w-full max-w-[232px] flex flex-col items-center relative text-center">
+            <p className="font-medium text-[18px] md:text-[20px]">
+              Get the Feedback
+            </p>
+            <div
+              className="flex items-center justify-center font-bold mt-5
+          w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] bg-[#67AAFD] rounded-full"
+            >
+              03
+            </div>
+            <div className="absolute right-[-40%] top-[60%] transform scale-y-[-1] -rotate-45">
+              <img
+                src="curved-arrow.png"
+                alt="curved-arrow"
+                className="w-[80px] h-[80px] sm:w-[100px] sm:h-[100px]"
+              />
+            </div>
+          </div>
+
+          {/* Step 4 */}
+          <div className="w-full max-w-[232px] flex flex-col items-center relative text-center">
+            <div
+              className="flex items-center justify-center font-bold mt-[30%]
+          w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] bg-[#67AAFD] rounded-full"
+            >
+              04
+            </div>
+            <p className="font-medium text-[18px] md:text-[20px] mt-2">
+              Stand out from the competition
+            </p>
+          </div>
+        </div>
+      </section>
+      {/* Footer */}
+      <footer className="w-full mt-10 bg-[#3E77EA] rounded-t-lg text-white py-1">
+        <div className=" flex flex-row items-center justify-between px-3 py-2 font-semibold ">
+          <p>Get connected with us on social network</p>
+          <div className=" flex flex-row gap-4 mt-2">
+            <img
+              src="instagram.png"
+              alt="instagram"
+              className="w-6 h-6 text-white border-2 rounded-full"
+            />
+            <img
+              src="linkedin.png"
+              alt="linkedin"
+              className="w-6 h-6 border-2 rounded-full"
+            />
+            <img
+              src="facebook.png"
+              alt="facebook"
+              className="w-6 h-6 border-2 rounded-full"
+            />
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
