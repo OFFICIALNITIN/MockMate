@@ -27,7 +27,10 @@ const CardInfo = [
 const LandingPage = () => {
   return (
     <div className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center">
-      <section id="Home" className="text-center ">
+      <section
+        id="Home"
+        className="text-center flex flex-col justify-center items-center "
+      >
         <div className="flex flex-col md:flex-row items-center md:ml-[15%] justify-center">
           <h1 className="text-[40px] md:text-[64px] font-extrabold tracking-tight text-[#1A1A1A]">
             SAY GOODBYE
@@ -47,7 +50,7 @@ const LandingPage = () => {
           Welcome to the future of interview preparation
         </p>
 
-        <div className="mt-10  grid md:grid-cols-3 grid-col-1 md:grid cols-3 gap-8">
+        <div className="mt-10 p-2  grid md:grid-cols-3 grid-col-1 md:grid cols-3 gap-8">
           {CardInfo.map((features, index) => (
             <Card
               key={index}
@@ -83,6 +86,8 @@ const LandingPage = () => {
           ))}
         </div>
       </section>
+
+      <section className="bg-gray-100 py-10 mt-10"></section>
     </div>
   );
 };
