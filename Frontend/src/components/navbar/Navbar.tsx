@@ -15,7 +15,10 @@ const Navbar = () => {
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA] "
           >
-            <a className="font-medium tracking-wider text-lg mx-auto" href="">
+            <a
+              className="font-medium tracking-wider text-lg mx-auto"
+              href="/home"
+            >
               Home
             </a>
           </li>
@@ -23,7 +26,10 @@ const Navbar = () => {
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent 
            w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a className="font-medium tracking-wider  text-lg mx-auto" href="">
+            <a
+              className="font-medium tracking-wider  text-lg mx-auto"
+              href="/features"
+            >
               Features
             </a>
           </li>
@@ -31,7 +37,10 @@ const Navbar = () => {
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a className="font-medium tracking-wider  text-lg mx-auto" href="">
+            <a
+              className="font-medium tracking-wider  text-lg mx-auto"
+              href="/about"
+            >
               About
             </a>
           </li>
