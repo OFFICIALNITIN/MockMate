@@ -1,6 +1,15 @@
+import React, { MutableRefObject } from "react";
 import { Button } from "../ui/button";
 
-const Navbar = () => {
+interface LandingPageProps {
+  homeRef: MutableRefObject<null>;
+  prepRef: MutableRefObject<null>;
+}
+
+const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
+  const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
+    sectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
   return (
     <header
       className="fixed z-[100] top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
@@ -10,26 +19,20 @@ const Navbar = () => {
         <img src="mockMate_logo.png" alt="mockMate" className="w-36 h-auto" />
       </aside>
       <nav className="absolute left-[30%]  hidden md:block">
-        <ul className="flex items-center p-2  gap-10 list-none">
+        <ul className="flex items-center p-2  gap-10 list-none cursor-pointer">
           <li
+            onClick={() => scrollToSection(homeRef)}
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA] "
           >
-            <a
-              className="font-medium tracking-wider text-lg mx-auto"
-              href="/home"
-            >
-              Home
-            </a>
+            <a className="font-medium tracking-wider text-lg mx-auto">Home</a>
           </li>
           <li
+            onClick={() => scrollToSection(prepRef)}
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent 
            w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a
-              className="font-medium tracking-wider  text-lg mx-auto"
-              href="/features"
-            >
+            <a className="font-medium tracking-wider  text-lg mx-auto">
               Features
             </a>
           </li>
@@ -37,12 +40,7 @@ const Navbar = () => {
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a
-              className="font-medium tracking-wider  text-lg mx-auto"
-              href="/about"
-            >
-              About
-            </a>
+            <a className="font-medium tracking-wider  text-lg mx-auto">About</a>
           </li>
         </ul>
       </nav>

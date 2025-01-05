@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardFooter,
 } from "@/components/ui/card";
-import { useRef } from "react";
+import { MutableRefObject } from "react";
 
 const CardInfo = [
   {
@@ -25,18 +25,19 @@ const CardInfo = [
   },
 ];
 
-const LandingPage = () => {
-  const homeRef = useRef(null);
-  const featureRef = useRef(null);
-  const aboutRef = useRef(null);
+interface LandingPageProps {
+  homeRef: MutableRefObject<null>;
+  prepRef: MutableRefObject<null>;
+}
 
+const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
   return (
-    <div className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center">
+    <div
+      ref={homeRef}
+      className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center"
+    >
       {/* Hero Section */}
-      <section
-        ref={homeRef}
-        className="text-center flex flex-col justify-center items-center "
-      >
+      <section className="text-center flex flex-col justify-center items-center ">
         <div className="flex flex-col md:flex-row items-center md:ml-[15%] justify-center">
           <h1 className="text-[40px] md:text-[64px] font-extrabold tracking-tight text-[#1A1A1A]">
             SAY GOODBYE
@@ -93,7 +94,7 @@ const LandingPage = () => {
         </div>
       </section>
       {/* How to Kick Off Section */}
-      <section ref={featureRef} className="py-10 mt-10">
+      <section ref={prepRef} className="py-10 mt-10">
         <h2 className="text-[28px] sm:text-[32px] md:text-[40px] font-semibold text-center mb-6">
           How to kick off your Preparation
         </h2>

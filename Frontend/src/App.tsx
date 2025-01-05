@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { decrement, increment } from "./features/counter/counterSlice";
 import Navbar from "./components/navbar/Navbar";
 import LandingPage from "./pages/LandingPage";
+import { useRef } from "react";
 
 function App() {
   const count = useSelector(
@@ -10,11 +11,15 @@ function App() {
   );
 
   const dispatch = useDispatch();
+
+  const homeRef = useRef(null);
+  const prepRef = useRef(null);
+
   return (
     <main className="h-screen w-full px-10 py-2">
-      <Navbar />
+      <Navbar homeRef={homeRef} prepRef={prepRef} />
       <section>
-        <LandingPage />
+        <LandingPage homeRef={homeRef} prepRef={prepRef} />
       </section>
     </main>
   );
