@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 const Navbar = () => {
   return (
     <header
-      className="fixed  top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
+      className="fixed z-[100] top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
      bg-gradient-to-r rounded-2xl from-[#E4EFFF] to-[#67AAFD] flex items-center justify-between"
     >
       <aside className="flex items-center">
