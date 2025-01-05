@@ -7,6 +7,7 @@ interface LandingPageProps {
 }
 
 const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
+  const user = true;
   const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
     sectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -45,13 +46,23 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
         </ul>
       </nav>
       <aside className=" absolute flex items-center right-[5%]">
-        <Button
-          variant="outline"
-          className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+        {user ? (
+          <Button
+            variant="outline"
+            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
           py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
-        >
-          Get Started
-        </Button>
+          >
+            Dashboard
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+          py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
+          >
+            Get Started
+          </Button>
+        )}
       </aside>
     </header>
   );
