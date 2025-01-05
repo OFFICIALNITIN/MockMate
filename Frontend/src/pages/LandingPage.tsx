@@ -5,6 +5,7 @@ import {
   CardDescription,
   CardFooter,
 } from "@/components/ui/card";
+import { useRef } from "react";
 
 const CardInfo = [
   {
@@ -25,11 +26,15 @@ const CardInfo = [
 ];
 
 const LandingPage = () => {
+  const homeRef = useRef(null);
+  const featureRef = useRef(null);
+  const aboutRef = useRef(null);
+
   return (
     <div className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center">
       {/* Hero Section */}
       <section
-        id="Home"
+        ref={homeRef}
         className="text-center flex flex-col justify-center items-center "
       >
         <div className="flex flex-col md:flex-row items-center md:ml-[15%] justify-center">
@@ -88,7 +93,7 @@ const LandingPage = () => {
         </div>
       </section>
       {/* How to Kick Off Section */}
-      <section className="py-10 mt-10">
+      <section ref={featureRef} className="py-10 mt-10">
         <h2 className="text-[28px] sm:text-[32px] md:text-[40px] font-semibold text-center mb-6">
           How to kick off your Preparation
         </h2>
