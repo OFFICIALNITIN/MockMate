@@ -1,5 +1,6 @@
 import React, { MutableRefObject } from "react";
 import { Button } from "../ui/button";
+import { Link, useNavigate } from "react-router-dom";
 
 interface LandingPageProps {
   homeRef: MutableRefObject<null>;
@@ -7,9 +8,15 @@ interface LandingPageProps {
 }
 
 const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
-  const user = true;
+  const user = false;
+  const navigate = useNavigate();
+
   const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
     sectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleGetStarted = () => {
+    navigate("/login");
   };
   return (
     <header
@@ -21,13 +28,15 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
       </aside>
       <nav className="absolute left-[30%]  hidden md:block">
         <ul className="flex items-center p-2  gap-10 list-none cursor-pointer">
-          <li
-            onClick={() => scrollToSection(homeRef)}
-            className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
+          <Link to="/">
+            <li
+              onClick={() => scrollToSection(homeRef)}
+              className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA] "
-          >
-            <a className="font-medium tracking-wider text-lg mx-auto">Home</a>
-          </li>
+            >
+              <a className="font-medium tracking-wider text-lg mx-auto">Home</a>
+            </li>
+          </Link>
           <li
             onClick={() => scrollToSection(prepRef)}
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent 
@@ -56,6 +65,7 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
           </Button>
         ) : (
           <Button
+            onClick={handleGetStarted}
             variant="outline"
             className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
           py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"

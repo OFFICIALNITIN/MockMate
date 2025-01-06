@@ -1,4 +1,4 @@
-import { Lock, LockIcon, User } from "lucide-react";
+import { Lock, User } from "lucide-react";
 import { Button } from "../ui/button";
 
 const LoginPage = () => {

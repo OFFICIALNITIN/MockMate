@@ -1,6 +1,7 @@
 // import { useDispatch, useSelector } from "react-redux";
 
 // import { decrement, increment } from "./features/counter/counterSlice";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import LoginPage from "./components/login-page/LoginPage";
 import Navbar from "./components/navbar/Navbar";
 import LandingPage from "./pages/LandingPage";
@@ -17,13 +18,18 @@ function App() {
   const prepRef = useRef(null);
 
   return (
-    <main className="h-screen w-full px-10 py-2">
+    <Router>
       <Navbar homeRef={homeRef} prepRef={prepRef} />
-      <section>
-        {/* <LandingPage homeRef={homeRef} prepRef={prepRef} /> */}
-        <LoginPage />
-      </section>
-    </main>
+      <main className="h-screen w-full px-10 py-2">
+        <Routes>
+          <Route
+            path="/"
+            element={<LandingPage homeRef={homeRef} prepRef={prepRef} />}
+          />
+          <Route path="/login" element={<LoginPage />} />
+        </Routes>
+      </main>
+    </Router>
   );
 }
 
