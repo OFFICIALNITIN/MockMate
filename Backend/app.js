@@ -1,14 +1,23 @@
 const express = require('express');
-const cors = require('cors');
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+const connectDB = require('./db');
+
+
+dotenv.config(); 
 
 const app = express();
 
-app.use(express.json());
-app.use(cors());
+connectDB();
 
-// Example route
+// Middleware
+app.use(express.json());
+
+// Test Route
 app.get('/', (req, res) => {
-  res.send('Welcome to MockMate Backend!');
+  res.send('MockMate Backend is Running!');
 });
 
-module.exports = app;
+// Start Server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
