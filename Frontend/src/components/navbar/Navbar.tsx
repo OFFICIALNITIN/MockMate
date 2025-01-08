@@ -1,29 +1,48 @@
+import React, { MutableRefObject } from "react";
 import { Button } from "../ui/button";
+import { Link, useNavigate } from "react-router-dom";
 
-const Navbar = () => {
+interface LandingPageProps {
+  homeRef: MutableRefObject<null>;
+  prepRef: MutableRefObject<null>;
+}
+
+const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
+  const user = false;
+  const navigate = useNavigate();
+
+  const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
+    sectionRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleGetStarted = () => {
+    navigate("/login");
+  };
   return (
     <header
-      className="fixed  top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
+      className="fixed z-[100] top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
      bg-gradient-to-r rounded-2xl from-[#E4EFFF] to-[#67AAFD] flex items-center justify-between"
     >
       <aside className="flex items-center">
         <img src="mockMate_logo.png" alt="mockMate" className="w-36 h-auto" />
       </aside>
       <nav className="absolute left-[30%]  hidden md:block">
-        <ul className="flex items-center p-2  gap-10 list-none">
-          <li
-            className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
+        <ul className="flex items-center p-2  gap-10 list-none cursor-pointer">
+          <Link to="/">
+            <li
+              onClick={() => scrollToSection(homeRef)}
+              className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA] "
-          >
-            <a className="font-medium tracking-wider text-lg mx-auto" href="">
-              Home
-            </a>
-          </li>
+            >
+              <a className="font-medium tracking-wider text-lg mx-auto">Home</a>
+            </li>
+          </Link>
           <li
+            onClick={() => scrollToSection(prepRef)}
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent 
            w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a className="font-medium tracking-wider  text-lg mx-auto" href="">
+            <a className="font-medium tracking-wider  text-lg mx-auto">
               Features
             </a>
           </li>
@@ -31,20 +50,29 @@ const Navbar = () => {
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
-            <a className="font-medium tracking-wider  text-lg mx-auto" href="">
-              About
-            </a>
+            <a className="font-medium tracking-wider  text-lg mx-auto">About</a>
           </li>
         </ul>
       </nav>
       <aside className=" absolute flex items-center right-[5%]">
-        <Button
-          variant="outline"
-          className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+        {user ? (
+          <Button
+            variant="outline"
+            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
           py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
-        >
-          Get Started
-        </Button>
+          >
+            Dashboard
+          </Button>
+        ) : (
+          <Button
+            onClick={handleGetStarted}
+            variant="outline"
+            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+          py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
+          >
+            Get Started
+          </Button>
+        )}
       </aside>
     </header>
   );
