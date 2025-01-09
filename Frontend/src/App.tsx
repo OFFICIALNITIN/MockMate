@@ -6,6 +6,7 @@ import LoginPage from "./components/login-page/LoginPage";
 import Navbar from "./components/navbar/Navbar";
 import LandingPage from "./pages/LandingPage";
 import { useRef } from "react";
+import SignUp from "./components/signup-page/SignUp";
 
 function App() {
   // const count = useSelector(
@@ -20,13 +21,14 @@ function App() {
   return (
     <Router>
       <Navbar homeRef={homeRef} prepRef={prepRef} />
-      <main className="h-screen w-full px-10 py-2">
+      <main className="h-screen w-full">
         <Routes>
           <Route
             path="/"
             element={<LandingPage homeRef={homeRef} prepRef={prepRef} />}
           />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/sign-up" element={<SignUp />} />
         </Routes>
       </main>
     </Router>

@@ -1,9 +1,10 @@
 import { Lock, User } from "lucide-react";
 import { Button } from "../ui/button";
+import { Link } from "react-router-dom";
 
 const LoginPage = () => {
   return (
-    <section className="flex h-screen justify-center items-center  ">
+    <section className="bg-gray-100 flex h-screen justify-center items-center  ">
       <div
         className="flex mt-[10%] w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
       border-[#699FF1]"
@@ -55,9 +56,12 @@ const LoginPage = () => {
           </div>
           <p className="mt-4 text-center text-sm text-gray-500">
             Don't have an account?{" "}
-            <a href="" className="font-medium text-blue-500 hover:underline">
+            <Link
+              to="/sign-up"
+              className="font-medium text-blue-500 hover:underline"
+            >
               Sign up
-            </a>
+            </Link>
           </p>
         </div>
         <div className=" w-1/2 flex items-center  ">
