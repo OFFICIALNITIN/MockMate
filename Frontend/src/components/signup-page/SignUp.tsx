@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
@@ -7,7 +7,9 @@ import {
   signupFailure,
   signupRequest,
   signupSuccess,
+  verifyOtpFailure,
   verifyOtpRequest,
+  verifyOtpSuccess,
 } from "@/features/auth/authSlice";
 import { signup, verifyOtpAndRegister } from "@/features/auth/authAPI";
 import { AxiosError } from "axios";
@@ -32,12 +34,12 @@ const SignUp = () => {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
-  console.log(email);
 
   const { otpSent, loading, error } = useSelector(
     (state: RootState) => state.auth
   );
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleSignUp = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -64,13 +66,18 @@ const SignUp = () => {
         name,
         password
       );
+      dispatch(verifyOtpSuccess({ username, email }));
+      navigate("/login");
       console.log("OTP verified and user registered", response);
     } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      const errorMessage =
+        axiosError.response?.data?.message || "An unknown error occurred";
+      dispatch(verifyOtpFailure(errorMessage));
       console.error("Error verifying OTP:", error);
     }
   };
 
-  console.log(name);
   return (
     <section className="bg-gray-100 flex h-screen justify-center items-center  ">
       {!otpSent ? (

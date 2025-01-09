@@ -7,6 +7,8 @@ import Navbar from "./components/navbar/Navbar";
 import LandingPage from "./pages/LandingPage";
 import { useRef } from "react";
 import SignUp from "./components/signup-page/SignUp";
+import Dashboard from "./pages/Dashboard";
+import PrivateRoute from "./components/PrivateRoute";
 
 function App() {
   // const count = useSelector(
@@ -29,6 +31,14 @@ function App() {
           />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/sign-up" element={<SignUp />} />
+          <Route
+            path="/dashboard"
+            element={
+              <PrivateRoute>
+                <Dashboard />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </main>
     </Router>

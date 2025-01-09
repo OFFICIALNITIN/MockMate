@@ -1,6 +1,6 @@
 import { Lock, User } from "lucide-react";
 import { Button } from "../ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import {
@@ -14,13 +14,18 @@ const LoginPage = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleLogin = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     dispatch(loginRequest());
     try {
       const response = await signin(username, password);
-      console.log(response);
+      const token = response?.data?.token;
+      const email = response?.data?.user?.email;
+      dispatch(loginSuccess({ username, token, email }));
+      navigate("/");
+      console.log(response.data.message);
     } catch (error) {
       dispatch(loginFailure());
       console.log(error);

@@ -27,9 +27,13 @@ const authSlice = createSlice({
 
     loginSuccess(
       state,
-      action: PayloadAction<{ username: string; email: string }>
+      action: PayloadAction<{ username: string; email: string; token: string }>
     ) {
-      state.user = action.payload;
+      state.user = {
+        username: action.payload.username,
+        email: action.payload.email,
+      };
+      state.token = action.payload.token;
       state.loading = false;
     },
 
@@ -65,7 +69,10 @@ const authSlice = createSlice({
       state,
       action: PayloadAction<{ username: string; email: string }>
     ) {
-      state.user = action.payload;
+      state.user = {
+        username: action.payload.username,
+        email: action.payload.email,
+      };
       state.otpSent = false;
       state.loading = false;
     },
@@ -77,6 +84,7 @@ const authSlice = createSlice({
 
     logout(state) {
       state.user = null;
+      state.token = null;
       state.loading = false;
     },
   },

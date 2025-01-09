@@ -95,7 +95,7 @@ const signinUser = async (req, res) => {
       expiresIn: "1h",
     });
 
-    res.status(200).json({ message: "Sign in successful!", token });
+    res.status(200).json({ message: "Sign in successful!", user, token });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

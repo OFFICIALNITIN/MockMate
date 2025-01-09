@@ -1,6 +1,8 @@
 import React, { MutableRefObject } from "react";
 import { Button } from "../ui/button";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 interface LandingPageProps {
   homeRef: MutableRefObject<null>;
@@ -8,16 +10,12 @@ interface LandingPageProps {
 }
 
 const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
-  const user = false;
-  const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
     sectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleGetStarted = () => {
-    navigate("/login");
-  };
   return (
     <header
       className="fixed z-[100] top-[10px] left-0 right-0 mx-auto w-[90%] max-w-[1200px] h-[75px]
@@ -56,22 +54,25 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
       </nav>
       <aside className=" absolute flex items-center right-[5%]">
         {user ? (
-          <Button
-            variant="outline"
-            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
-          py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
-          >
-            Dashboard
-          </Button>
+          <Link to="/dashboard">
+            <Button
+              variant="outline"
+              className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+            py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
+            >
+              Dashboard
+            </Button>
+          </Link>
         ) : (
-          <Button
-            onClick={handleGetStarted}
-            variant="outline"
-            className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
-          py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
-          >
-            Get Started
-          </Button>
+          <Link to="/login">
+            <Button
+              variant="outline"
+              className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]
+            py-6 px-6 hover:border-[#3E77EA] hover:bg-[#FFF9F9] hover:text-[#3E77EA]"
+            >
+              Get Started
+            </Button>
+          </Link>
         )}
       </aside>
     </header>
