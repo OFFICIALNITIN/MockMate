@@ -41,7 +41,7 @@ const SignUp = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleSignUp = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleSignUp = async (e: React.MouseEvent<HTMLFormElement>) => {
     e.preventDefault();
     dispatch(signupRequest());
     try {
@@ -92,7 +92,10 @@ const SignUp = () => {
           "
           >
             <h1 className="text-3xl font-semibold text-black ">Sign Up</h1>
-            <form className="mt-10 flex flex-col justify-center items-center ">
+            <form
+              onSubmit={handleSignUp}
+              className="mt-10 flex flex-col justify-center items-center "
+            >
               <div className="relative  mb-5">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2">
                   <User />
@@ -150,11 +153,7 @@ const SignUp = () => {
                 />
               </div>
               <div className="w-[248px] flex flex-row items-center justify-center">
-                <Button
-                  onSubmit={handleSignUp}
-                  disabled={loading}
-                  variant="login"
-                >
+                <Button type="submit" disabled={loading} variant="login">
                   {loading ? "Sending OTP..." : "Sign up"}
                 </Button>
               </div>
