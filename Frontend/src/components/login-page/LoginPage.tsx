@@ -1,8 +1,31 @@
 import { Lock, User } from "lucide-react";
 import { Button } from "../ui/button";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import {
+  loginFailure,
+  loginRequest,
+  loginSuccess,
+} from "@/features/auth/authSlice";
+import { signin } from "@/features/auth/authAPI";
 
 const LoginPage = () => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const dispatch = useDispatch();
+
+  const handleLogin = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    dispatch(loginRequest());
+    try {
+      const response = await signin(username, password);
+      console.log(response);
+    } catch (error) {
+      dispatch(loginFailure());
+      console.log(error);
+    }
+  };
   return (
     <section className="bg-gray-100 flex h-screen justify-center items-center  ">
       <div
@@ -18,12 +41,16 @@ const LoginPage = () => {
           <h1 className="text-3xl font-semibold text-black ">
             Welcome back 👋
           </h1>
-          <form className="mt-10 flex flex-col justify-center items-center ">
+          <form
+            onSubmit={handleLogin}
+            className="mt-10 flex flex-col justify-center items-center "
+          >
             <div className="relative  mb-5">
               <span className="absolute left-3 top-1/2 -translate-y-1/2">
                 <User />
               </span>
               <input
+                onChange={(e) => setUsername(e.target.value)}
                 type="text"
                 placeholder="username"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -37,6 +64,7 @@ const LoginPage = () => {
                 <Lock />
               </span>
               <input
+                onChange={(e) => setPassword(e.target.value)}
                 type="password"
                 placeholder="password"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -46,7 +74,9 @@ const LoginPage = () => {
               />
             </div>
             <div className="w-[248px] flex flex-row items-center justify-center">
-              <Button variant="login">Login</Button>
+              <Button type="submit" variant="login">
+                Login
+              </Button>
             </div>
           </form>
           <div className="mt-6 w-full flex items-center justify-center">

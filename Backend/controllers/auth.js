@@ -1,9 +1,9 @@
-const User = require('../models/user');
-const sendOtp = require('../utils/sendOtp');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const User = require("../models/user");
+const sendOtp = require("../utils/sendOtp");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-let otpStore = {};  // Temporary storage for OTPs
+let otpStore = {}; // Temporary storage for OTPs
 
 // 1. User Signup & Send OTP
 const signupUser = async (req, res) => {
@@ -13,17 +13,17 @@ const signupUser = async (req, res) => {
     // Check if the email is already in use
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ error: 'Email already registered!' });
+      return res.status(400).json({ error: "Email already registered!" });
     }
 
     // Generate OTP
     const otp = Math.floor(100000 + Math.random() * 900000);
-    otpStore[email] = { otp, expiresAt: Date.now() + 60000 };  // Store OTP with expiry time (1 minute)
+    otpStore[email] = { otp, expiresAt: Date.now() + 60000 }; // Store OTP with expiry time (1 minute)
 
     // Send OTP to the user
     await sendOtp(email, otp);
 
-    res.status(200).json({ message: 'OTP sent to your email. Please verify.' });
+    res.status(200).json({ message: "OTP sent to your email. Please verify." });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -31,36 +31,44 @@ const signupUser = async (req, res) => {
 
 // 2. Verify OTP & Register User
 const verifyOtpAndRegister = async (req, res) => {
-  const { email, otp, username, password } = req.body;
+  const { email, otp, username, name, password } = req.body;
+  console.log(req.body);
 
   try {
     // Check if the OTP is valid and not expired
     const otpData = otpStore[email];
     if (!otpData) {
-      return res.status(400).json({ error: 'OTP not sent or expired!' });
+      return res.status(400).json({ error: "OTP not sent or expired!" });
     }
 
     if (otp !== otpData.otp.toString()) {
-      return res.status(400).json({ error: 'Invalid OTP!' });
+      return res.status(400).json({ error: "Invalid OTP!" });
     }
 
     // Check if OTP expired
     if (Date.now() > otpData.expiresAt) {
       delete otpStore[email];
-      return res.status(400).json({ error: 'OTP expired. Please request a new one.' });
+      return res
+        .status(400)
+        .json({ error: "OTP expired. Please request a new one." });
     }
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create a new user
-    const newUser = new User({ username, email, password: hashedPassword });
+    const newUser = new User({
+      username,
+      email,
+      name,
+      password: hashedPassword,
+    });
     await newUser.save();
 
     // Clear OTP from store
     delete otpStore[email];
 
-    res.status(201).json({ message: 'User registered successfully!' });
+    res.status(201).json({ message: "User registered successfully!" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -73,19 +81,21 @@ const signinUser = async (req, res) => {
   try {
     const user = await User.findOne({ username });
     if (!user) {
-      return res.status(400).json({ error: 'Invalid credentials!' });
+      return res.status(400).json({ error: "Invalid credentials!" });
     }
 
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(400).json({ error: 'Invalid credentials!' });
+      return res.status(400).json({ error: "Invalid credentials!" });
     }
 
     // Generate JWT token
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
-    res.status(200).json({ message: 'Sign in successful!', token });
+    res.status(200).json({ message: "Sign in successful!", token });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
