@@ -9,6 +9,7 @@ import { useRef } from "react";
 import SignUp from "./components/signup-page/SignUp";
 import Dashboard from "./pages/Dashboard";
 import PrivateRoute from "./components/PrivateRoute";
+import { Toaster } from "@/components/ui/toaster";
 
 function App() {
   // const count = useSelector(
@@ -41,6 +42,7 @@ function App() {
           />
         </Routes>
       </main>
+      <Toaster />
     </Router>
   );
 }

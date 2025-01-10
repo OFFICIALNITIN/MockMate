@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useRef, KeyboardEvent, ClipboardEvent } from "react";
 import { Input } from "@/components/ui/input";
 

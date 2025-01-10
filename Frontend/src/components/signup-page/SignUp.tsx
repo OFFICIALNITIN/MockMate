@@ -1,8 +1,13 @@
-import { Link, useNavigate } from "react-router-dom";
-import { Button } from "../ui/button";
-import { Lock, Mail, User } from "lucide-react";
-import { useState } from "react";
+import { signup, verifyOtpAndRegister } from "@/features/auth/authAPI";
 import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { Lock, Mail, TriangleAlert, User } from "lucide-react";
+import { OTPInput } from "../otp/OTPInput";
+import { Button } from "../ui/button";
+import { RootState } from "@/store";
+import { AxiosError } from "axios";
+import { useState } from "react";
+import * as z from "zod";
 import {
   signupFailure,
   signupRequest,
@@ -11,9 +16,6 @@ import {
   verifyOtpRequest,
   verifyOtpSuccess,
 } from "@/features/auth/authSlice";
-import { signup, verifyOtpAndRegister } from "@/features/auth/authAPI";
-import { AxiosError } from "axios";
-import { RootState } from "@/store";
 
 import {
   Card,
@@ -22,41 +24,70 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { OTPInput } from "../otp/OTPInput";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useToast } from "@/hooks/use-toast";
 
 interface ErrorResponse {
-  message: string;
+  error: string;
 }
 
-const SignUp = () => {
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
-  const [otp, setOtp] = useState("");
+const signUpSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  name: z.string().min(2, "Full name must be at least 2 characters"),
+  email: z.string().email("Invalid email addresss"),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .regex(/[A-Z]/, "Password must be contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/\d/, "Password must contain at least one number"),
+});
 
-  const { otpSent, loading, error } = useSelector(
-    (state: RootState) => state.auth
-  );
+type SignUpFormData = z.infer<typeof signUpSchema>;
+
+const SignUp = () => {
+  const [formData, setFormData] = useState<SignUpFormData | null>(null);
+  const [otp, setOtp] = useState("");
+  const { otpSent, loading } = useSelector((state: RootState) => state.auth);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
-  const handleSignUp = async (e: React.MouseEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignUpFormData>({
+    resolver: zodResolver(signUpSchema),
+  });
+
+  const onSubmit = async (data: SignUpFormData) => {
+    setFormData(data);
     dispatch(signupRequest());
     try {
-      await signup(email);
+      await signup(data.email);
       dispatch(signupSuccess());
+      toast({
+        description: `OTP sent successfully on ${data.email}`,
+      });
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
-        (axiosError.response?.data?.message as string) || "Signup failed";
+        (axiosError.response?.data?.error as string) || "Signup failed";
       dispatch(signupFailure(errorMessage));
+      toast({
+        variant: "destructive",
+        description: errorMessage,
+      });
     }
   };
 
   const handleOTPComplete = async (completedOTP: string) => {
     setOtp(completedOTP);
+    if (!formData) return null;
+    const { username, email, password, name } = formData;
     dispatch(verifyOtpRequest());
     try {
       const response = await verifyOtpAndRegister(
@@ -67,22 +98,31 @@ const SignUp = () => {
         password
       );
       dispatch(verifyOtpSuccess({ username, email }));
-      navigate("/login");
+      toast({
+        description: "user registered successfully",
+      });
+      setTimeout(() => {
+        navigate("/");
+      }, 1000);
       console.log("OTP verified and user registered", response);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
-        axiosError.response?.data?.message || "An unknown error occurred";
+        axiosError.response?.data?.error || "An unknown error occurred";
       dispatch(verifyOtpFailure(errorMessage));
+      toast({
+        variant: "destructive",
+        description: "Error verifying OTP",
+      });
       console.error("Error verifying OTP:", error);
     }
   };
 
   return (
-    <section className="bg-gray-100 flex h-screen justify-center items-center  ">
+    <section className="bg-gray-100 flex flex-row h-screen items-center justify-center   ">
       {!otpSent ? (
         <div
-          className="flex mt-[10%] w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
+          className="flex mt-[10%] w-[70%] h-[598px] overflow-hidden rounded-3xl  
         border-[#699FF1]"
         >
           {/* left Panel */}
@@ -93,15 +133,15 @@ const SignUp = () => {
           >
             <h1 className="text-3xl font-semibold text-black ">Sign Up</h1>
             <form
-              onSubmit={handleSignUp}
+              onSubmit={handleSubmit(onSubmit)}
               className="mt-10 flex flex-col justify-center items-center "
             >
-              <div className="relative  mb-5">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2">
+              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+                <span className="absolute left-2 top-1/4 -translate-y-1/2">
                   <User />
                 </span>
                 <input
-                  onChange={(e) => setUsername(e.target.value)}
+                  {...register("username")}
                   type="text"
                   placeholder="Username"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -109,13 +149,21 @@ const SignUp = () => {
                 text-black placeholder:text-black 
                 "
                 />
+                <div className="h-5">
+                  {errors.username && (
+                    <p className="text-red-500 flex flex-row items-center gap-2 text-sm p-1">
+                      <TriangleAlert className="w-4" />
+                      {errors.username.message}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="relative  mb-5">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2">
+              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+                <span className="absolute left-2 top-1/3 -translate-y-1/2">
                   <User />
                 </span>
                 <input
-                  onChange={(e) => setName(e.target.value)}
+                  {...register("name")}
                   type="text"
                   placeholder="Full Name"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -123,13 +171,21 @@ const SignUp = () => {
                 text-black placeholder:text-black 
                 "
                 />
+                <div className="h-5">
+                  {errors.name && (
+                    <p className="text-red-500 flex flex-row items-center gap-2 text-sm p-1">
+                      <TriangleAlert className="w-4" />
+                      {errors.name.message}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="relative  mb-5">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2">
+              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+                <span className="absolute left-2 top-1/3 -translate-y-1/2">
                   <Mail />
                 </span>
                 <input
-                  onChange={(e) => setEmail(e.target.value)}
+                  {...register("email")}
                   type="email"
                   placeholder="E-mail"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -137,13 +193,21 @@ const SignUp = () => {
                 text-black placeholder:text-black 
                 "
                 />
+                <div className="h-5">
+                  {errors.email && (
+                    <p className="text-red-500 flex flex-row items-center gap-2 text-sm p-1">
+                      <TriangleAlert className="w-4" />
+                      {errors.email.message}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="relative  mb-10">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2">
+              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-10">
+                <span className="absolute left-3 top-1/3 -translate-y-1/2">
                   <Lock />
                 </span>
                 <input
-                  onChange={(e) => setPassword(e.target.value)}
+                  {...register("password")}
                   type="password"
                   placeholder="password"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -151,6 +215,14 @@ const SignUp = () => {
                 text-black placeholder:text-black 
                 "
                 />
+                <div className="h-5">
+                  {errors.password && (
+                    <p className="text-red-500 flex flex-row items-center gap-2 w-[200px] text-sm p-1">
+                      <TriangleAlert className="w-4" />
+                      {errors.password.message}
+                    </p>
+                  )}
+                </div>
               </div>
               <div className="w-[248px] flex flex-row items-center justify-center">
                 <Button type="submit" disabled={loading} variant="login">
@@ -177,7 +249,7 @@ const SignUp = () => {
             <img
               src="Frame.png"
               alt="MockMate"
-              className="w-[450px] h-[480px]"
+              className="w-[520px] h-[596px]"
             />
           </div>
         </div>

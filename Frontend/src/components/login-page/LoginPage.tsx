@@ -1,4 +1,4 @@
-import { Lock, User } from "lucide-react";
+import { Lock, TriangleAlert, User } from "lucide-react";
 import { Button } from "../ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -9,26 +9,60 @@ import {
   loginSuccess,
 } from "@/features/auth/authSlice";
 import { signin } from "@/features/auth/authAPI";
+import * as z from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast, useToast } from "@/hooks/use-toast";
+import { AxiosError } from "axios";
+
+const loginSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be least 6 characters"),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
+interface ErrorResponse {
+  error: string;
+}
 
 const LoginPage = () => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleLogin = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onsubmit = async (data: LoginFormValues) => {
+    const { username, password } = data;
     dispatch(loginRequest());
     try {
       const response = await signin(username, password);
       const token = response?.data?.token;
       const email = response?.data?.user?.email;
       dispatch(loginSuccess({ username, token, email }));
-      navigate("/");
+      toast({
+        description: "LogIn success",
+      });
+      setTimeout(() => {
+        navigate("/");
+      }, 1000);
       console.log(response.data.message);
     } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      const errorMessage =
+        axiosError.response?.data?.error || "An unknown error occurred";
       dispatch(loginFailure());
-      console.log(error);
+      toast({
+        variant: "destructive",
+        description: errorMessage,
+      });
+      console.log(axiosError);
     }
   };
   return (
@@ -47,15 +81,15 @@ const LoginPage = () => {
             Welcome back 👋
           </h1>
           <form
-            onSubmit={handleLogin}
+            onSubmit={handleSubmit(onsubmit)}
             className="mt-10 flex flex-col justify-center items-center "
           >
-            <div className="relative  mb-5">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2">
+            <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+              <span className="absolute left-3 top-1/3 -translate-y-1/2">
                 <User />
               </span>
               <input
-                onChange={(e) => setUsername(e.target.value)}
+                {...register("username")}
                 type="text"
                 placeholder="username"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -63,13 +97,21 @@ const LoginPage = () => {
                 text-black placeholder:text-black 
                 "
               />
+              <div className="h-5">
+                {errors.username && (
+                  <p className="text-red-500 flex flex-row items-center gap-2 text-sm p-1">
+                    <TriangleAlert className="w-4" />
+                    {errors.username.message}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="relative  mb-10">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2">
+            <div className="relative w-[300px] h-auto flex flex-col items-start  mb-10">
+              <span className="absolute left-3 top-1/3 -translate-y-1/2">
                 <Lock />
               </span>
               <input
-                onChange={(e) => setPassword(e.target.value)}
+                {...register("password")}
                 type="password"
                 placeholder="password"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
@@ -77,6 +119,14 @@ const LoginPage = () => {
                 text-black placeholder:text-black 
                 "
               />
+              <div className="h-5">
+                {errors.password && (
+                  <p className="text-red-500 flex flex-row items-center gap-2 text-sm p-1">
+                    <TriangleAlert className="w-4" />
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
             </div>
             <div className="w-[248px] flex flex-row items-center justify-center">
               <Button type="submit" variant="login">
