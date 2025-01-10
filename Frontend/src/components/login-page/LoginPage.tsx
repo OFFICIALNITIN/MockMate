@@ -1,7 +1,6 @@
 import { Lock, TriangleAlert, User } from "lucide-react";
 import { Button } from "../ui/button";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
 import { useDispatch } from "react-redux";
 import {
   loginFailure,
@@ -12,7 +11,7 @@ import { signin } from "@/features/auth/authAPI";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast, useToast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { AxiosError } from "axios";
 
 const loginSchema = z.object({
@@ -29,6 +28,7 @@ interface ErrorResponse {
 const LoginPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const {
     register,
