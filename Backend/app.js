@@ -2,7 +2,8 @@ const express = require('express');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const authRoutes = require('./routes/auth');
-
+const skillRoutes = require('./routes/skill'); 
+const assessmentRoutes = require('./routes/assessment');
 
 dotenv.config();
 
@@ -12,7 +13,9 @@ const app = express();
 app.use(express.json());
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRoutes); // Authentication Routes
+app.use('/api/skills', skillRoutes); // Skill Routes (newly added)
+app.use('/api/assessments', assessmentRoutes); 
 
 // Test Route
 app.get('/', (req, res) => {
@@ -20,10 +23,7 @@ app.get('/', (req, res) => {
 });
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB connected...'))
   .catch((err) => console.log('MongoDB connection error:', err));
 

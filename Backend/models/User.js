@@ -28,10 +28,16 @@ const userSchema = new mongoose.Schema(
       enum: ['user', 'admin', 'moderator'], // Example roles
       default: 'user',
     },
-    skills: {
-      type: [String], // Array of strings for skills
-      default: [],
-    },
+    skills: [
+      {
+        skillName: { type: String, required: true }, // Name of the skill
+        level: {
+          type: String,
+          enum: ['Beginner', 'Intermediate', 'Advanced'], // Skill levels
+          default: 'Beginner',
+        },
+      },
+    ],
     skillCount: {
       type: Number,
       default: 0, // Automatically updated based on the skills array

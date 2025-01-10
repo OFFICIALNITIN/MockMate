@@ -12,4 +12,14 @@ router.post('/verify-otp', verifyOtpAndRegister);
 // Route for Sign In (with username and password)
 router.post('/signin', signinUser);
 
+// Route for add skill to uder
+//router.post('/add-skill', addSkill);
+
+//Route for get skill assessment 
+//router.get('/assessment', getSkillAssessment);
+
+//Router for update-skill
+
+//router.get('/update-skill', updateSkill);
+
 module.exports = router;
