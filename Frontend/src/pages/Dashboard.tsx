@@ -1,7 +1,17 @@
-import React from "react";
+import AppSidebar from "@/components/sidebar/AppSidebar";
+
+import MainContent from "./MainContent";
+import { SidebarProvider } from "@/components/ui/sidebar";
 
 const Dashboard = () => {
-  return <div>Dashboard</div>;
+  return (
+    <div className="flex h-screen bg-gray-100">
+      <SidebarProvider>
+        <AppSidebar />
+        <MainContent />
+      </SidebarProvider>
+    </div>
+  );
 };
 
 export default Dashboard;

@@ -1,0 +1,115 @@
+import React from "react";
+
+import {
+  BarChart2,
+  ChevronDown,
+  Clipboard,
+  Home,
+  LogOut,
+  Map,
+  User,
+  Video,
+} from "lucide-react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+} from "../ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+
+import { useState } from "react";
+
+type OpenMenus = {
+  [key: string]: boolean; // Allow any string as a key with boolean values
+};
+
+const AppSidebar = () => {
+  const [openMenus, setOpenMenus] = useState<OpenMenus>({});
+
+  const toggleMenu = (menu: string) => {
+    setOpenMenus((prev: OpenMenus) => ({
+      ...prev,
+      [menu]: !prev[menu],
+    }));
+  };
+
+  const closeAllMenu = () => {
+    setOpenMenus({});
+  };
+  return (
+    <Sidebar className="">
+      <SidebarContent className="w-64 h-screen bg-gradient-to-b  from-[#2C85FE] to-[#0D72FF]  text-white">
+        <div className="flex flex-col items-center py-8">
+          <Avatar className="h-16 w-16">
+            <AvatarImage
+              src="https://github.com/shadcn.png"
+              alt="User Avatar"
+            />
+            <AvatarFallback>JD</AvatarFallback>
+          </Avatar>
+          <h2 className="mt-3 text-lg font-semibold">Jhon Doe</h2>
+          <p className="text-sm text-blue-200">Software Engineer</p>
+        </div>
+
+        <SidebarMenu>
+          {[
+            { name: "Dashboard", icon: Home },
+            { name: "Roadmap Progress", icon: Map },
+            {
+              name: "Mock Interviews",
+              icon: Video,
+              submenu: ["AI-Based", "Peer-to-Peer", "With Friends"],
+              menuKey: "mockInterview",
+            },
+            { name: "Feedback & Analytics", icon: BarChart2 },
+            { name: "Manage profile", icon: User },
+            { name: "Skill assessment", icon: Clipboard },
+            { name: "Logout", icon: LogOut },
+          ].map((item) => (
+            <SidebarMenuItem key={item.name}>
+              <button
+                onClick={() => {
+                  if (item.submenu) {
+                    toggleMenu(item.menuKey);
+                  }
+                }}
+                className="flex items-center w-full p-3 rounded hover:bg-blue-400 transition-colors duration-200"
+              >
+                <item.icon className="mr-3 h-5 w-5" />
+                <span className="font-semibold">{item.name}</span>
+                {item.submenu && (
+                  <ChevronDown
+                    className={`ml-auto h-4 w-4 transform  transition-transform ${
+                      openMenus[item.menuKey] ? "rotate-180" : ""
+                    }`}
+                  />
+                )}
+              </button>
+              {item.submenu && openMenus[item.menuKey] && (
+                <ul className="ml-6 mt-2 space-y-1">
+                  {item.submenu.map((subItem) => (
+                    <li key={subItem}>
+                      <a
+                        href="#"
+                        onClick={() => {
+                          closeAllMenu();
+                        }}
+                        className="block font-semibold p-2 text-sm rounded hover:bg-blue-400 transition-colors duration-200"
+                      >
+                        {subItem}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+    </Sidebar>
+  );
+};
+
+export default AppSidebar;
