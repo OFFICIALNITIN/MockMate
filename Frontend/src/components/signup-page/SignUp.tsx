@@ -122,7 +122,7 @@ const SignUp = () => {
     <section className="bg-gray-100 flex flex-row h-screen items-center justify-center   ">
       {!otpSent ? (
         <div
-          className="flex mt-[10%] w-[70%] h-[598px] overflow-hidden rounded-3xl  
+          className="flex  w-[70%] h-[598px] overflow-hidden rounded-3xl  
         border-[#699FF1]"
         >
           {/* left Panel */}

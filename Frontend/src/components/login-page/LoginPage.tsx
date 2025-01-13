@@ -68,7 +68,7 @@ const LoginPage = () => {
   return (
     <section className="bg-gray-100 flex h-screen justify-center items-center  ">
       <div
-        className="flex mt-[10%] w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
+        className="flex  w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
       border-[#699FF1]"
       >
         {/* left Panel */}
