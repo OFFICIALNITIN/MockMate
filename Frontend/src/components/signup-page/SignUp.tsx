@@ -71,6 +71,7 @@ const SignUp = () => {
       dispatch(signupSuccess());
       toast({
         description: `OTP sent successfully on ${data.email}`,
+        className: "bg-green-600 text-white font-semibold",
       });
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;

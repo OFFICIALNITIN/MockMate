@@ -1,10 +1,15 @@
+import { RootState } from "@/store";
 import { Clock, Map, Play, User } from "lucide-react";
+import { useSelector } from "react-redux";
 
 const MainContent = () => {
+  const { user } = useSelector((state: RootState) => state.auth);
   return (
     <main className="flex-1 p-8 overflow-y-auto">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">Welcome back, Jhon!</h1>
+        <h1 className="text-3xl font-bold mb-6">
+          Welcome back, {user?.username}!
+        </h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {[

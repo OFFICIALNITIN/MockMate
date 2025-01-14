@@ -47,12 +47,13 @@ const LoginPage = () => {
       const email = response?.data?.user?.email;
       dispatch(loginSuccess({ username, token, email }));
       toast({
-        description: "LogIn success",
+        description: "LogIn success 🎉",
+        className: "bg-green-600 text-white font-semibold",
       });
       setTimeout(() => {
         navigate("/");
       }, 1000);
-      console.log(response.data.message);
+      // console.log(response.data.message);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
@@ -62,7 +63,7 @@ const LoginPage = () => {
         variant: "destructive",
         description: errorMessage,
       });
-      console.log(axiosError);
+      // console.log(axiosError);
     }
   };
   return (
