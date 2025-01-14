@@ -1,27 +1,22 @@
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.ethereal.email",
-  port: 587,
-  auth: {
-    user: "ayana.johnson2@ethereal.email",
-    pass: "3PHJ8tF7fHxacCUk2y",
-  },
-});
+const sgMail = require("@sendgrid/mail");
 
 const sendOtp = async (toEmail, otp) => {
-  try {
-    await transporter.sendMail({
-      from: "ayana.johnson2@ethereal.email",
-      to: toEmail,
-      subject: "Your OTP",
-      text: `Your OTP is ${otp}`,
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+  const msg = {
+    to: toEmail, // Change to your recipient
+    from: "contactmockmate@gmail.com", // Change to your verified sender
+    subject: "Verification OTP",
+    text: `Your OTP ${otp}`,
+  };
+  sgMail
+    .send(msg)
+    .then(() => {
+      console.log("Email sent");
+    })
+    .catch((error) => {
+      console.error(error);
     });
-    console.log("OTP sent successfully");
-  } catch (error) {
-    console.error("Error sending OTP:", error.message);
-    throw error;
-  }
 };
 
 module.exports = sendOtp;

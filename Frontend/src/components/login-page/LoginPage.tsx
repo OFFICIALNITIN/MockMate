@@ -47,12 +47,13 @@ const LoginPage = () => {
       const email = response?.data?.user?.email;
       dispatch(loginSuccess({ username, token, email }));
       toast({
-        description: "LogIn success",
+        description: "LogIn success 🎉",
+        className: "bg-green-600 text-white font-semibold",
       });
       setTimeout(() => {
         navigate("/");
       }, 1000);
-      console.log(response.data.message);
+      // console.log(response.data.message);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
@@ -62,13 +63,13 @@ const LoginPage = () => {
         variant: "destructive",
         description: errorMessage,
       });
-      console.log(axiosError);
+      // console.log(axiosError);
     }
   };
   return (
     <section className="bg-gray-100 flex h-screen justify-center items-center  ">
       <div
-        className="flex mt-[10%] w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
+        className="flex  w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
       border-[#699FF1]"
       >
         {/* left Panel */}

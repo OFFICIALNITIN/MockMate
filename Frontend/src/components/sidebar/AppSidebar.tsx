@@ -1,5 +1,3 @@
-import React from "react";
-
 import {
   BarChart2,
   ChevronDown,
@@ -20,6 +18,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { logout } from "@/features/auth/authSlice";
 
 type OpenMenus = {
   [key: string]: boolean; // Allow any string as a key with boolean values
@@ -27,6 +27,13 @@ type OpenMenus = {
 
 const AppSidebar = () => {
   const [openMenus, setOpenMenus] = useState<OpenMenus>({});
+
+  const dispatch = useDispatch();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    window.location.reload();
+  };
 
   const toggleMenu = (menu: string) => {
     setOpenMenus((prev: OpenMenus) => ({
@@ -66,12 +73,14 @@ const AppSidebar = () => {
             { name: "Feedback & Analytics", icon: BarChart2 },
             { name: "Manage profile", icon: User },
             { name: "Skill assessment", icon: Clipboard },
-            { name: "Logout", icon: LogOut },
+            { name: "Logout", icon: LogOut, action: handleLogout },
           ].map((item) => (
             <SidebarMenuItem key={item.name}>
               <button
                 onClick={() => {
-                  if (item.submenu) {
+                  if (item.name === "Logout" && item.action) {
+                    item.action();
+                  } else if (item.submenu) {
                     toggleMenu(item.menuKey);
                   }
                 }}
