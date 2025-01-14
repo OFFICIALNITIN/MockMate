@@ -10,10 +10,10 @@ dotenv.config();
 const app = express();
 
 // Middleware
-app.use(express.json());
+app.use(express.json()); 
 
 // Routes
-app.use('/api/auth', authRoutes); // Authentication Routes
+app.use('/api/auth', middleqare ,authRoutes); // Authentication Routes
 app.use('/api/skills', skillRoutes); // Skill Routes (newly added)
 app.use('/api/assessments', assessmentRoutes); 
 
