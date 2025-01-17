@@ -2,7 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
-const skillRoutes = require("./routes/skill");
+const roleRoutes = require("./routes/role");
 const assessmentRoutes = require("./routes/assessment");
 
 const { RedisStore } = require("connect-redis");
@@ -49,7 +49,7 @@ async function startServer() {
 
   // Routes
   app.use("/api/auth", authRoutes); // Authentication Routes
-  app.use("/api/skills", skillRoutes); // Skill Routes (newly added)
+  app.use("/api/roles", roleRoutes);
   app.use("/api/assessments", assessmentRoutes);
 
   // Test Route

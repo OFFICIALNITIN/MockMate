@@ -1,14 +1,19 @@
 const express = require("express");
 const generateQuestions = require("../services/aiservices");
 const User = require("../models/user");
+const Skill = require("../models/Skills");
 
 const router = express.Router();
 
 //Start AI-Based Assessment
 router.post("/start", async (req, res) => {
-  const { skillname } = req.body;
+  const { skillname, userId } = req.body;
 
   try {
+    const skill = await Skill.findOne({ skillName: skillname });
+    if (!skill) {
+      return res.status(404).json({ error: "Skill not found" });
+    }
     const questions = await generateQuestions(skillname);
     console.log(questions);
 
@@ -21,6 +26,16 @@ router.post("/start", async (req, res) => {
       })),
       score: 0,
     };
+
+    await User.findByIdAndUpdate(
+      userId,
+      {
+        $addToSet: {
+          skills: { skill: skill._id },
+        },
+      },
+      { new: true }
+    );
 
     res.status(201).json({
       message: "Assessment started",
@@ -70,6 +85,12 @@ router.post("/submit", async (req, res) => {
   }
 
   try {
+    const skill = await Skill.findOne({ skillName: skillname });
+
+    if (!skill) {
+      return res.status(404).json({ error: "Skill not found" });
+    }
+
     await User.findByIdAndUpdate(
       userId,
       {
@@ -78,17 +99,10 @@ router.post("/submit", async (req, res) => {
         },
       },
       {
-        arrayFilters: [{ "elem.skillname": skillname }],
-        upsert: true,
+        arrayFilters: [{ "elem.skill": skill._id }],
         new: true,
       }
     );
-
-    await User.findByIdAndUpdate(userId, {
-      $addToSet: {
-        skills: { skillname: skillname, level: level },
-      },
-    });
     res.status(200).json({
       message: "Assessment completed.",
       score: percentage.toFixed(2),
