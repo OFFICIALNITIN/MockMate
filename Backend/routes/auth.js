@@ -1,21 +1,25 @@
-const express = require('express');
-const { signupUser, verifyOtpAndRegister, signinUser } = require('../controllers/auth');
+const express = require("express");
+const {
+  signupUser,
+  verifyOtpAndRegister,
+  signinUser,
+} = require("../controllers/auth");
 
 const router = express.Router();
 
 // Route for Sign Up (Send OTP)
-router.post('/signup', signupUser);
+router.post("/signup", signupUser);
 
 // Route for Verify OTP and Register
-router.post('/verify-otp', verifyOtpAndRegister);
+router.post("/verify-otp", verifyOtpAndRegister);
 
 // Route for Sign In (with username and password)
-router.post('/signin', signinUser);
+router.post("/signin", signinUser);
 
 // Route for add skill to uder
 //router.post('/add-skill', addSkill);
 
-//Route for get skill assessment 
+//Route for get skill assessment
 //router.get('/assessment', getSkillAssessment);
 
 //Router for update-skill
