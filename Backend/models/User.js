@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
@@ -17,35 +17,42 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      match: [/.+@.+\..+/, 'Please enter a valid email address'], // Validation
+      match: [/.+@.+\..+/, "Please enter a valid email address"], // Validation
     },
     name: {
       type: String,
       required: true,
     },
     role: {
-      type: String,
-      enum: ['user', 'admin', 'moderator'], // Example roles
-      default: 'user',
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Role",
     },
     skills: [
       {
-        skillName: { type: String, required: true }, // Name of the skill
+        skill: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Skill",
+          required: true,
+        },
         level: {
           type: String,
-          enum: ['Beginner', 'Intermediate', 'Advanced'], // Skill levels
-          default: 'Beginner',
+          enum: ["Beginner", "Intermediate", "Advanced"],
+          default: "Beginner",
+        },
+        progress: {
+          type: Number,
+          default: 0,
         },
       },
     ],
     skillCount: {
       type: Number,
-      default: 0, // Automatically updated based on the skills array
+      default: 0,
     },
   },
   { timestamps: true } // Automatically adds createdAt and updatedAt fields
 );
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
 
 module.exports = User;
