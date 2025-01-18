@@ -18,8 +18,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { logout } from "@/features/auth/authSlice";
+import { RootState } from "@/store";
 
 type OpenMenus = {
   [key: string]: boolean; // Allow any string as a key with boolean values
@@ -27,6 +28,8 @@ type OpenMenus = {
 
 const AppSidebar = () => {
   const [openMenus, setOpenMenus] = useState<OpenMenus>({});
+  const { user } = useSelector((state: RootState) => state.auth);
+  console.log(user);
 
   const dispatch = useDispatch();
 
@@ -51,13 +54,13 @@ const AppSidebar = () => {
         <div className="flex flex-col items-center py-8">
           <Avatar className="h-16 w-16">
             <AvatarImage
-              src="https://github.com/shadcn.png"
+              src={user?.image || "https://github.com/shadcn.png"}
               alt="User Avatar"
             />
             <AvatarFallback>JD</AvatarFallback>
           </Avatar>
-          <h2 className="mt-3 text-lg font-semibold">Jhon Doe</h2>
-          <p className="text-sm text-blue-200">Software Engineer</p>
+          <h2 className="mt-3 text-lg font-semibold">{user?.username}</h2>
+          <p className="text-sm text-blue-200">{user?.role}</p>
         </div>
 
         <SidebarMenu>

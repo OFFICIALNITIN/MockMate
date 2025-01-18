@@ -1,4 +1,4 @@
-const User = require("../models/user");
+const User = require("../models/User.js");
 const sendOtp = require("../utils/sendOtp");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -68,7 +68,7 @@ const verifyOtpAndRegister = async (req, res) => {
     // Clear OTP from store
     delete otpStore[email];
 
-    res.status(201).json({ message: "User registered successfully!" });
+    res.status(201).json({ message: "User registered successfully!", newUser });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -79,7 +79,7 @@ const signinUser = async (req, res) => {
   const { username, password } = req.body;
 
   try {
-    const user = await User.findOne({ username });
+    const user = await User.findOne({ username }).populate("role", "roleName");
     if (!user) {
       return res.status(400).json({ error: "Invalid credentials!" });
     }

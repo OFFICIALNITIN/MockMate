@@ -98,7 +98,9 @@ const SignUp = () => {
         name,
         password
       );
-      dispatch(verifyOtpSuccess({ username, email }));
+      const image = response?.data?.user?.profileImage;
+      const role = response?.data?.user?.role.roleName;
+      dispatch(verifyOtpSuccess({ username, email, image, role }));
       toast({
         description: "user registered successfully",
       });
