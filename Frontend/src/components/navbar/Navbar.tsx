@@ -54,7 +54,7 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
       </nav>
       <aside className=" absolute flex items-center right-[5%]">
         {user ? (
-          <Link to="/dashboard">
+          <Link to="/dashboard/">
             <Button
               variant="outline"
               className="bg-[#3E77EA] text-[#FFF9F9] font-semibold text-md rounded-3xl border-[3px] border-[#FFF9F9]

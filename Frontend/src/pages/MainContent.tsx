@@ -1,6 +1,7 @@
 import { RootState } from "@/store";
 import { Clock, Map, Play, User } from "lucide-react";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
 const MainContent = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -24,6 +25,7 @@ const MainContent = () => {
             {
               name: "Manage Profile & Skills",
               icon: User,
+              link: "/dashboard/setup-profile",
             },
           ].map((card) => (
             <div
@@ -31,8 +33,10 @@ const MainContent = () => {
               className="bg-gradient-to-r from-[#2C85FE] to-[#67AAFD] text-white p-6 rounded-lg 
               shadow-sm hover:shadow-lg transition-shadow duration-200"
             >
-              <card.icon className="h-8 w-8 mb-3" />
-              <h3 className="font-semibold">{card.name}</h3>
+              <Link to={card.link ? card.link : "dashboard/"}>
+                <card.icon className="h-8 w-8 mb-3" />
+                <h3 className="font-semibold">{card.name}</h3>
+              </Link>
             </div>
           ))}
         </div>
