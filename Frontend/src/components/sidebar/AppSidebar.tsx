@@ -21,6 +21,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "@/features/auth/authSlice";
 import { RootState } from "@/store";
+import { Link } from "react-router-dom";
 
 type OpenMenus = {
   [key: string]: boolean; // Allow any string as a key with boolean values
@@ -65,7 +66,7 @@ const AppSidebar = () => {
 
         <SidebarMenu>
           {[
-            { name: "Dashboard", icon: Home },
+            { name: "Dashboard", icon: Home, link: "/dashboard/" },
             { name: "Roadmap Progress", icon: Map },
             {
               name: "Mock Interviews",
@@ -79,26 +80,37 @@ const AppSidebar = () => {
             { name: "Logout", icon: LogOut, action: handleLogout },
           ].map((item) => (
             <SidebarMenuItem key={item.name}>
-              <button
-                onClick={() => {
-                  if (item.name === "Logout" && item.action) {
-                    item.action();
-                  } else if (item.submenu) {
-                    toggleMenu(item.menuKey);
-                  }
-                }}
-                className="flex items-center w-full p-3 rounded hover:bg-blue-400 transition-colors duration-200"
-              >
-                <item.icon className="mr-3 h-5 w-5" />
-                <span className="font-semibold">{item.name}</span>
-                {item.submenu && (
-                  <ChevronDown
-                    className={`ml-auto h-4 w-4 transform  transition-transform ${
-                      openMenus[item.menuKey] ? "rotate-180" : ""
-                    }`}
-                  />
-                )}
-              </button>
+              {item.link ? (
+                <Link
+                  to={item.link}
+                  onClick={() => closeAllMenu()}
+                  className="flex items-center w-full p-3 rounded hover:bg-blue-400 transition-colors duration-200"
+                >
+                  <item.icon className="mr-3 h-5 w-5" />
+                  <span className="font-semibold">{item.name}</span>
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (item.name === "Logout" && item.action) {
+                      item.action();
+                    } else if (item.submenu) {
+                      toggleMenu(item.menuKey);
+                    }
+                  }}
+                  className="flex items-center w-full p-3 rounded hover:bg-blue-400 transition-colors duration-200"
+                >
+                  <item.icon className="mr-3 h-5 w-5" />
+                  <span className="font-semibold">{item.name}</span>
+                  {item.submenu && (
+                    <ChevronDown
+                      className={`ml-auto h-4 w-4 transform  transition-transform ${
+                        openMenus[item.menuKey] ? "rotate-180" : ""
+                      }`}
+                    />
+                  )}
+                </button>
+              )}
               {item.submenu && openMenus[item.menuKey] && (
                 <ul className="ml-6 mt-2 space-y-1">
                   {item.submenu.map((subItem) => (
