@@ -23,6 +23,24 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    gender: {
+      type: String,
+      enum: ["Male", "Female", "Others"],
+      default: "",
+    },
+    college: {
+      type: String,
+      default: "",
+    },
+    year: {
+      type: String,
+      enum: ["1", "2", "3", "4"],
+      default: "",
+    },
+    Branch: {
+      type: String,
+      default: "",
+    },
     role: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Role",
