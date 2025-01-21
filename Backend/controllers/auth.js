@@ -1,7 +1,7 @@
-const User = require("../models/User.js");
 const sendOtp = require("../utils/sendOtp");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
 let otpStore = {}; // Temporary storage for OTPs
 
@@ -101,4 +101,29 @@ const signinUser = async (req, res) => {
   }
 };
 
-module.exports = { signupUser, verifyOtpAndRegister, signinUser };
+const updateUser = async (req, res) => {
+  const { userId, gender, college, year, branch } = req.body;
+  try {
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        gender,
+        college,
+        year,
+        branch,
+      },
+
+      { new: true }
+    );
+
+    res.status(200).json({ message: "User updated", updatedUser });
+  } catch (error) {}
+};
+
+module.exports = { signupUser, verifyOtpAndRegister, signinUser, updateUser };

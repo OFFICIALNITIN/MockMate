@@ -5,7 +5,7 @@ import { Lock, Mail, TriangleAlert, User } from "lucide-react";
 import { OTPInput } from "../otp/OTPInput";
 import { Button } from "../ui/button";
 import { RootState } from "@/store";
-import { AxiosError } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
 import { useState } from "react";
 import * as z from "zod";
 import {
@@ -91,16 +91,19 @@ const SignUp = () => {
     const { username, email, password, name } = formData;
     dispatch(verifyOtpRequest());
     try {
-      const response = await verifyOtpAndRegister(
+      const response: AxiosResponse = await verifyOtpAndRegister(
         email,
         completedOTP,
         username,
         name,
         password
       );
-      const image = response?.data?.user?.profileImage;
-      const role = response?.data?.user?.role.roleName;
-      dispatch(verifyOtpSuccess({ username, email, image, role }));
+      console.log(response);
+      const userId = response.data?.newUser?._id;
+      const Username = response.data?.newUser?.username;
+      const Email = response.data?.newUser?.email;
+      const Name = response.data?.newUser?.name;
+      dispatch(verifyOtpSuccess({ userId, Username, Email, Name }));
       toast({
         description: "user registered successfully",
       });

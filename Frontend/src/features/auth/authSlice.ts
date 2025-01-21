@@ -1,7 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface AuthState {
-  user: { username: string; email: string; image: string; role: string } | null;
+  user: {
+    userId: string;
+    username: string;
+    email: string;
+    name: string;
+  } | null;
   token: string | null;
   otpSent: boolean;
   loading: boolean;
@@ -28,18 +33,18 @@ const authSlice = createSlice({
     loginSuccess(
       state,
       action: PayloadAction<{
+        userId: string;
+        token: string;
         username: string;
         email: string;
-        token: string;
-        image: string;
-        role: string;
+        name: string;
       }>
     ) {
       state.user = {
+        userId: action.payload.userId,
         username: action.payload.username,
         email: action.payload.email,
-        image: action.payload.image,
-        role: action.payload.role,
+        name: action.payload.name,
       };
       state.token = action.payload.token;
       state.loading = false;
@@ -76,17 +81,17 @@ const authSlice = createSlice({
     verifyOtpSuccess(
       state,
       action: PayloadAction<{
-        username: string;
-        email: string;
-        image: string;
-        role: string;
+        userId: string;
+        Username: string;
+        Email: string;
+        Name: string;
       }>
     ) {
       state.user = {
-        username: action.payload.username,
-        email: action.payload.email,
-        image: action.payload.image,
-        role: action.payload.role,
+        userId: action.payload.userId,
+        username: action.payload.Username,
+        email: action.payload.Email,
+        name: action.payload.Name,
       };
       state.otpSent = false;
       state.loading = false;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,17 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import StepProgress from "@/components/stepProgress/StepProgress";
+import { useSelector } from "react-redux";
+import { fetchRoles, selectRole } from "@/features/role/roleSlice";
+import { RootState, useAppDispatch } from "@/store";
+import { toast } from "@/hooks/use-toast";
+import { UpdateUserData } from "@/features/user/userAPI";
+import {
+  updateUserRequest,
+  updateUserRole,
+  updateUserSuccess,
+} from "@/features/user/userSlice";
+import { nextStep } from "@/features/skillsAssessment/skillSlice";
 
 const profileSchema = z.object({
   fullName: z.string().min(5, "Full name must be at least 5 characters long"),
@@ -36,13 +47,18 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const SetupProfile = () => {
-  const [currentStep, setCurrentStep] = useState(1);
+  // const [currentStep, setCurrentStep] = useState(1);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const roles = useSelector((state: RootState) => state.roles.roles);
+  const { currentStep } = useSelector((state: RootState) => state.skills);
+  const { selectedRoleName } = useSelector((state: RootState) => state.roles);
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      fullName: "",
-      username: "",
-      email: "",
+      fullName: user?.name,
+      username: user?.username,
+      email: user?.email,
       college: "",
       gender: "",
       year: "",
@@ -51,15 +67,58 @@ const SetupProfile = () => {
     },
   });
 
-  const handleNext = () => {
-    if (currentStep < 3) setCurrentStep(currentStep + 1);
-  };
+  console.log(currentStep);
+  const dispatch = useAppDispatch();
 
-  const onSubmit = (data: ProfileFormValues) => {
-    if (currentStep < 3) {
-      setCurrentStep((prev) => prev + 1);
-    } else {
-      console.log("Form data", data);
+  useEffect(() => {
+    dispatch(fetchRoles());
+  }, [dispatch]);
+
+  const onSubmit = async (data: ProfileFormValues) => {
+    const userId = user?.userId;
+    const username = user?.username;
+    const email = user?.email;
+    const name = user?.name;
+    if (!userId) {
+      toast({
+        variant: "destructive",
+        description: "User ID is undefined",
+      });
+      return;
+    }
+
+    const { gender, college, year, branch, role } = data;
+
+    dispatch(updateUserRequest());
+    try {
+      await UpdateUserData(userId, gender, college, year, branch);
+      toast({
+        description: "Profile updated successfully!",
+        className: "bg-green-600 text-white font-semibold",
+      });
+      dispatch(selectRole({ userId: userId, roleId: role }));
+      dispatch(
+        updateUserSuccess({
+          userId,
+          username,
+          email,
+          name,
+          gender,
+          college,
+          year,
+          branch,
+        })
+      );
+      if (selectedRoleName) {
+        dispatch(updateUserRole({ roleName: selectedRoleName }));
+      } else {
+        console.error("Selected role name is null");
+      }
+    } catch (error) {
+      toast({
+        description: "Profile updated successfully!",
+        className: "bg-green-600 text-white font-semibold",
+      });
     }
   };
   return (
@@ -80,7 +139,7 @@ const SetupProfile = () => {
             <FormField
               name="fullName"
               control={form.control}
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel className=" text-md text-blue-500">
                     Full Name
@@ -89,7 +148,8 @@ const SetupProfile = () => {
                     <Input
                       className="focus-visible:ring-blue-500 focus-visible:ring-offset-0"
                       placeholder="Your First Name"
-                      {...field}
+                      defaultValue={user?.name}
+                      disabled
                     />
                   </FormControl>
                   <FormMessage />
@@ -99,7 +159,7 @@ const SetupProfile = () => {
             <FormField
               name="username"
               control={form.control}
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel className=" text-md text-blue-500">
                     Username
@@ -108,7 +168,8 @@ const SetupProfile = () => {
                     <Input
                       className="focus-visible:ring-blue-500 focus-visible:ring-offset-0"
                       placeholder="username"
-                      {...field}
+                      defaultValue={user?.username}
+                      disabled
                     />
                   </FormControl>
                   <FormMessage />
@@ -118,7 +179,7 @@ const SetupProfile = () => {
             <FormField
               name="email"
               control={form.control}
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel className=" text-md text-blue-500">
                     Email
@@ -127,7 +188,8 @@ const SetupProfile = () => {
                     <Input
                       className="focus-visible:ring-blue-500 focus-visible:ring-offset-0"
                       placeholder="Your Email"
-                      {...field}
+                      defaultValue={user?.email}
+                      disabled
                     />
                   </FormControl>
                   <FormMessage />
@@ -231,17 +293,21 @@ const SetupProfile = () => {
                 <FormItem>
                   <FormLabel className=" text-md text-blue-500">Role</FormLabel>
                   <FormControl>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                      }}
+                      value={field.value}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select role" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Software Engineer">
-                          Software Engineer
-                        </SelectItem>
-                        <SelectItem value="Frontend Developer">
-                          Frontend Developer
-                        </SelectItem>
+                        {roles.map((role) => (
+                          <SelectItem key={role._id} value={role._id}>
+                            {role.roleName}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </FormControl>
@@ -252,7 +318,7 @@ const SetupProfile = () => {
           </div>
           <div className="flex flex-row absolute bottom-0 items-center right-0  p-10">
             <Button
-              onClick={handleNext}
+              onClick={() => dispatch(nextStep())}
               type="submit"
               className=" bg-blue-500 text-white hover:bg-white hover:text-blue-500"
             >

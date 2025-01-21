@@ -1,21 +1,36 @@
-import axios from "axios";
+import axios, { AxiosResponse } from "axios";
 
-export const signin = (username: string, password: string) => {
-  const response = axios.post("/api/auth/signin", { username, password });
+// interface UserResponse {
+//   message: string;
+//   newUser: {
+//     _id: string;
+//     username: string;
+//     name: string;
+//     email: string;
+//   };
+// }
+
+export const signin = async (username: string, password: string) => {
+  const response = await axios.post("/api/auth/signin", { username, password });
   return response;
 };
 
 export const signup = async (email: string) => {
-  axios.post("/api/auth/signup", { email });
+  await axios.post("/api/auth/signup", { email });
 };
 
-export const verifyOtpAndRegister = (
+export const verifyOtpAndRegister = async (
   email: string,
   otp: string,
   username: string,
   name: string,
   password: string
 ) => {
-  axios.post("/api/auth/verify-otp", { email, otp, username, name, password });
-  return;
+  await axios.post("/api/auth/verify-otp", {
+    email,
+    otp,
+    username,
+    name,
+    password,
+  });
 };

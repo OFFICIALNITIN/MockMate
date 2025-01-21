@@ -25,7 +25,6 @@ const userSchema = new mongoose.Schema(
     },
     gender: {
       type: String,
-      enum: ["Male", "Female", "Others"],
       default: "",
     },
     college: {
@@ -34,10 +33,9 @@ const userSchema = new mongoose.Schema(
     },
     year: {
       type: String,
-      enum: ["1", "2", "3", "4"],
       default: "",
     },
-    Branch: {
+    branch: {
       type: String,
       default: "",
     },
@@ -74,6 +72,10 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true } // Automatically adds createdAt and updatedAt fields
 );
+
+userSchema.virtual("calculatedSkillCount").get(function () {
+  return this.skills.length;
+});
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 

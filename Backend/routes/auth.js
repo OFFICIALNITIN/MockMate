@@ -3,6 +3,7 @@ const {
   signupUser,
   verifyOtpAndRegister,
   signinUser,
+  updateUser,
 } = require("../controllers/auth");
 
 const router = express.Router();
@@ -15,6 +16,8 @@ router.post("/verify-otp", verifyOtpAndRegister);
 
 // Route for Sign In (with username and password)
 router.post("/signin", signinUser);
+
+router.post("/update", updateUser);
 
 // Route for add skill to uder
 //router.post('/add-skill', addSkill);

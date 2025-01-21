@@ -54,7 +54,7 @@ const StepProgress = ({ currentStep }: StepProgressProps) => {
           {index < steps.length - 1 && (
             <div
               className={`w-[400px] m-3 bg-gray-400  h-[2px]  mx-4${
-                currentStep > index + 1 ? "bg-green-500" : "bg-gray-400"
+                currentStep > index + 1 ? "bg-green-500" : "bg-blue-500"
               }`}
             ></div>
           )}

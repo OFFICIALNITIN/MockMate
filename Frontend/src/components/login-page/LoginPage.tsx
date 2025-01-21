@@ -43,12 +43,14 @@ const LoginPage = () => {
     dispatch(loginRequest());
     try {
       const response = await signin(username, password);
+      console.log(response);
       const token = response?.data?.token;
       const email = response?.data?.user?.email;
-      const image = response?.data?.user?.profileImage;
+      const name = response?.data?.user?.name;
       const role = response?.data?.user?.role.roleName;
+      const userId = response?.data?.user?._id;
       console.log(role);
-      dispatch(loginSuccess({ username, token, email, image, role }));
+      dispatch(loginSuccess({ username, name, token, email, userId }));
       toast({
         description: "LogIn success 🎉",
         className: "bg-green-600 text-white font-semibold",

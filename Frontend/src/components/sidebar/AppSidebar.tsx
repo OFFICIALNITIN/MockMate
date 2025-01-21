@@ -30,7 +30,8 @@ type OpenMenus = {
 const AppSidebar = () => {
   const [openMenus, setOpenMenus] = useState<OpenMenus>({});
   const { user } = useSelector((state: RootState) => state.auth);
-  console.log(user);
+  const { roleName } = useSelector((state: RootState) => state.users);
+  console.log(roleName);
 
   const dispatch = useDispatch();
 
@@ -61,7 +62,7 @@ const AppSidebar = () => {
             <AvatarFallback>JD</AvatarFallback>
           </Avatar>
           <h2 className="mt-3 text-lg font-semibold">{user?.username}</h2>
-          <p className="text-sm text-blue-200">{user?.role}</p>
+          <p className="text-sm text-blue-200">{roleName}</p>
         </div>
 
         <SidebarMenu>

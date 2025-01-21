@@ -28,8 +28,9 @@ router.post("/select-role", async (req, res) => {
     });
 
     const skills = role.recommendedSkills;
+    const roleName = role.roleName;
 
-    res.status(200).json({ message: "Role selected", skills });
+    res.status(200).json({ message: "Role selected", skills, roleName });
   } catch (error) {
     res.status(500).json({ error: "Failed to select role" });
   }
