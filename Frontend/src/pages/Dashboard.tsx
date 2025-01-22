@@ -4,6 +4,7 @@ import MainContent from "./MainContent";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Route, Routes } from "react-router-dom";
 import SetupProfile from "./SetupProfile";
+import SkillSetup from "./SkillSetup";
 
 const Dashboard = () => {
   return (
@@ -13,6 +14,7 @@ const Dashboard = () => {
         <Routes>
           <Route path="/" element={<MainContent />} />
           <Route path="/setup-profile" element={<SetupProfile />} />
+          <Route path="/setup-skills" element={<SkillSetup />} />
         </Routes>
       </SidebarProvider>
     </div>

@@ -32,6 +32,7 @@ import {
   updateUserSuccess,
 } from "@/features/user/userSlice";
 import { nextStep } from "@/features/skillsAssessment/skillSlice";
+import { useNavigate } from "react-router-dom";
 
 const profileSchema = z.object({
   fullName: z.string().min(5, "Full name must be at least 5 characters long"),
@@ -69,6 +70,7 @@ const SetupProfile = () => {
 
   console.log(currentStep);
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   useEffect(() => {
     dispatch(fetchRoles());
@@ -120,6 +122,10 @@ const SetupProfile = () => {
         className: "bg-green-600 text-white font-semibold",
       });
     }
+  };
+  const handleOnClickNext = () => {
+    dispatch(nextStep());
+    navigate("/dashboard/setup-skills");
   };
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
@@ -318,7 +324,7 @@ const SetupProfile = () => {
           </div>
           <div className="flex flex-row absolute bottom-0 items-center right-0  p-10">
             <Button
-              onClick={() => dispatch(nextStep())}
+              onClick={handleOnClickNext}
               type="submit"
               className=" bg-blue-500 text-white hover:bg-white hover:text-blue-500"
             >

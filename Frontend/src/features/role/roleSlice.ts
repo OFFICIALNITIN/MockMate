@@ -12,6 +12,8 @@ interface RoleState {
   selectedRoleName: string | null;
   selectedRoleId: string | null;
   recommendedSkills: string[];
+  selectedSkills: string[];
+
   loading: boolean;
   error: string | null;
 }
@@ -21,6 +23,7 @@ const initialState: RoleState = {
   selectedRoleName: null,
   selectedRoleId: null,
   recommendedSkills: [],
+  selectedSkills: [],
   loading: false,
   error: null,
 };

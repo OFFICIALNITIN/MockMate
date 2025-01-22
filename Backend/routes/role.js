@@ -17,7 +17,10 @@ router.post("/select-role", async (req, res) => {
   const { userId, roleId } = req.body;
 
   try {
-    const role = await Role.findById(roleId);
+    const role = await Role.findById(roleId).populate(
+      "recommendedSkills",
+      "skillName"
+    );
     if (!role) {
       return res.status(404).json({ error: "Role not found" });
     }
@@ -28,7 +31,8 @@ router.post("/select-role", async (req, res) => {
       },
     });
 
-    const skills = role.recommendedSkills;
+    const skills = role.recommendedSkills.map((skill) => skill.skillName);
+    console.log(skills);
     const roleName = role.roleName;
 
     res.status(200).json({ message: "Role selected", skills, roleName });
