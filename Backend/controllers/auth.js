@@ -1,7 +1,7 @@
 const sendOtp = require("../utils/sendOtp");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../models/user");
+const User = require("../models/User");
 
 let otpStore = {}; // Temporary storage for OTPs
 

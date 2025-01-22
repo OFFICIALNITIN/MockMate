@@ -1,6 +1,7 @@
 const express = require("express");
 const Role = require("../models/role");
-const User = require("../models/user");
+const User = require("../models/User");
+
 const router = express.Router();
 
 router.get("/", async (req, res) => {
