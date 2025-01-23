@@ -1,6 +1,6 @@
 const express = require("express");
 const generateQuestions = require("../services/aiservices");
-const User = require("../models/user");
+const User = require("../models/User");
 const Skill = require("../models/Skills");
 
 const router = express.Router();

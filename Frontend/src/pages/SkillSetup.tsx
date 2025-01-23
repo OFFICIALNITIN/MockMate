@@ -1,34 +1,31 @@
 import StepProgress from "@/components/stepProgress/StepProgress";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { previousStep } from "@/features/skillsAssessment/skillSlice";
+  addSelectedSkill,
+  removeSelectedSkill,
+} from "@/features/role/roleSlice";
+import { nextStep, previousStep } from "@/features/skillsAssessment/skillSlice";
 import { RootState } from "@/store";
-import { Check } from "lucide-react";
-import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 const SkillSetup = () => {
   const { currentStep } = useSelector((state: RootState) => state.skills);
-  const { recommendedSkills } = useSelector((state: RootState) => state.roles);
-
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const { recommendedSkills, selectedSkills } = useSelector(
+    (state: RootState) => state.roles
+  );
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
   console.log(selectedSkills);
 
   const toggleSkill = (skillName: string) => {
-    setSelectedSkills((prev) =>
-      prev.includes(skillName)
-        ? prev.filter((skill) => skill !== skillName)
-        : [...prev, skillName]
-    );
+    if (selectedSkills.includes(skillName)) {
+      dispatch(removeSelectedSkill(skillName));
+    } else {
+      dispatch(addSelectedSkill(skillName));
+    }
   };
 
   const skillIcons: { [key: string]: string } = {
@@ -51,6 +48,11 @@ const SkillSetup = () => {
   const handleOnClickBack = () => {
     dispatch(previousStep());
     navigate("/dashboard/setup-profile");
+  };
+
+  const handleOnClickNext = () => {
+    dispatch(nextStep());
+    navigate("/dashboard/skillsAssessment");
   };
 
   return (
@@ -101,7 +103,10 @@ const SkillSetup = () => {
         >
           Back
         </Button>
-        <Button className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500">
+        <Button
+          onClick={handleOnClickNext}
+          className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
+        >
           Next
         </Button>
       </div>

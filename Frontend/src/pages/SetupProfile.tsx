@@ -116,6 +116,8 @@ const SetupProfile = () => {
       } else {
         console.error("Selected role name is null");
       }
+      dispatch(nextStep());
+      navigate("/dashboard/setup-skills");
     } catch (error) {
       toast({
         description: "Profile updated successfully!",
@@ -123,10 +125,7 @@ const SetupProfile = () => {
       });
     }
   };
-  const handleOnClickNext = () => {
-    dispatch(nextStep());
-    navigate("/dashboard/setup-skills");
-  };
+
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
       <h1 className="text-3xl font-semibold mb-6">
@@ -324,7 +323,6 @@ const SetupProfile = () => {
           </div>
           <div className="flex flex-row absolute bottom-0 items-center right-0  p-10">
             <Button
-              onClick={handleOnClickNext}
               type="submit"
               className=" bg-blue-500 text-white hover:bg-white hover:text-blue-500"
             >

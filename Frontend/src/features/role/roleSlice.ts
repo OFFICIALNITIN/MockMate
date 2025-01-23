@@ -51,7 +51,18 @@ export const selectRole = createAsyncThunk(
 const roleSlice = createSlice({
   name: "roles",
   initialState,
-  reducers: {},
+  reducers: {
+    addSelectedSkill: (state, action: PayloadAction<string>) => {
+      if (!state.selectedSkills.includes(action.payload)) {
+        state.selectedSkills.push(action.payload);
+      }
+    },
+    removeSelectedSkill: (state, action: PayloadAction<string>) => {
+      state.selectedSkills = state.selectedSkills.filter(
+        (skill) => skill !== action.payload
+      );
+    },
+  },
   extraReducers(builder) {
     builder
       .addCase(fetchRoles.pending, (state) => {
@@ -77,5 +88,7 @@ const roleSlice = createSlice({
       });
   },
 });
+
+export const { addSelectedSkill, removeSelectedSkill } = roleSlice.actions;
 
 export default roleSlice.reducer;
