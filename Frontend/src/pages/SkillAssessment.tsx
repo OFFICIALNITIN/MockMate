@@ -6,7 +6,11 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { previousStep } from "@/features/skillsAssessment/skillSlice";
+import {
+  previousStep,
+  setRole,
+  setSkills,
+} from "@/features/skillsAssessment/skillSlice";
 import { RootState } from "@/store";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,12 +18,24 @@ import { Link, useNavigate } from "react-router-dom";
 
 const SkillAssessment = () => {
   const { currentStep } = useSelector((state: RootState) => state.skills);
-  const { selectedSkills } = useSelector((state: RootState) => state.roles);
+  const { selectedSkills, selectedRoleId } = useSelector(
+    (state: RootState) => state.roles
+  );
   const { userId } = useSelector((state: RootState) => state.auth.user);
   console.log(userId);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const handleOnStartAssessment = (skill: string) => {
+    if (selectedRoleId && selectedSkills) {
+      dispatch(setRole(selectedRoleId));
+      dispatch(setSkills(selectedSkills));
+      navigate(`/dashboard/assessment/${userId}/${skill}`);
+    } else {
+      console.error("Role and Skills not found!");
+    }
+  };
 
   const handleOnClickBack = () => {
     dispatch(previousStep());
@@ -46,12 +62,11 @@ const SkillAssessment = () => {
               </CardHeader>
               <CardFooter className="flex flex-row w-full mt-5">
                 <Button
+                  onClick={() => handleOnStartAssessment(skill)}
                   className="w-full  bg-blue-500 rounded-2xl border-2 border-transparent
                   hover:border-blue-500 hover:bg-white hover:text-blue-500"
                 >
-                  <Link to={`/dashboard/assessment/${userId}/${skill}`}>
-                    Start assessment
-                  </Link>
+                  Start assessment
                 </Button>
               </CardFooter>
             </CardContent>

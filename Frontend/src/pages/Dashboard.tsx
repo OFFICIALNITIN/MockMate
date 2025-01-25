@@ -6,6 +6,7 @@ import { Route, Routes } from "react-router-dom";
 import SetupProfile from "./SetupProfile";
 import SkillSetup from "./SkillSetup";
 import SkillAssessment from "./SkillAssessment";
+import UserSkillAssessment from "@/components/SkillAssessmentPage/UserSkillAssessment";
 
 const Dashboard = () => {
   return (
@@ -18,8 +19,8 @@ const Dashboard = () => {
           <Route path="/setup-skills" element={<SkillSetup />} />
           <Route path="/skillsAssessment" element={<SkillAssessment />} />
           <Route
-            path="/assessment/:userId/:skillname"
-            element={<SkillAssessment />}
+            path="/assessment/:userId/:skill"
+            element={<UserSkillAssessment />}
           />
         </Routes>
       </SidebarProvider>

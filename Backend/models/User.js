@@ -69,6 +69,10 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    isProfileSetup: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true } // Automatically adds createdAt and updatedAt fields
 );

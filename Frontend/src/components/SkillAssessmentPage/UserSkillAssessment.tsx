@@ -1,7 +1,191 @@
-import React from "react";
+import {
+  finishAssessment,
+  startAssessment,
+} from "@/features/skillsAssessment/skillsAPI";
+import {
+  nextQuestion,
+  prevQuestion,
+  startAssessmentRequest,
+  startAssessmentSuccess,
+  submitAnswer,
+} from "@/features/skillsAssessment/skillSlice";
+import { RootState } from "@/store";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import { Label } from "../ui/label";
+import { useToast } from "@/hooks/use-toast";
 
 const UserSkillAssessment = () => {
-  return <div>UserSkillAssessment</div>;
+  const { userId, skill } = useParams();
+
+  const { assessment } = useSelector((state: RootState) => state.skills);
+  const currentQuestion = assessment.questions[assessment.currentQuestionIndex];
+  const currentQuestionIndex = assessment.currentQuestionIndex;
+  const userAnswer = assessment.userAnswer;
+
+  console.log(userAnswer);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  console.log(userId, skill);
+  useEffect(() => {
+    if (skill && userId) {
+      const start = async () => {
+        dispatch(startAssessmentRequest());
+        try {
+          const res = await startAssessment(skill, userId);
+          console.log("Assessment started:", res);
+          const formatedQuestions = res.questions.map((q: any) => ({
+            difficulty: q.difficulty,
+            questionText: q.questionText,
+            options: q.options,
+            userAnswer: [],
+          }));
+          dispatch(
+            startAssessmentSuccess({
+              skillName: skill,
+              questions: formatedQuestions,
+            })
+          );
+        } catch (error: any) {
+          console.error(
+            "Failed to start assessment:",
+            error.response?.data || error.message
+          );
+        }
+      };
+      start();
+    } else {
+      console.error("Skill or User ID not found");
+    }
+  }, [skill, userId, dispatch]);
+
+  const handleOptionSelect = (selectedOption: string) => {
+    if (assessment.currentQuestionIndex < assessment.questions.length) {
+      dispatch(
+        submitAnswer({
+          questionIndex: assessment.currentQuestionIndex,
+          answer: selectedOption,
+        })
+      );
+    }
+  };
+
+  const isOptionSelected = (option: string) => {
+    const currentAnswer = userAnswer.find(
+      (item) => item.questionIndex === currentQuestionIndex
+    );
+    return currentAnswer?.answer === option;
+  };
+
+  const handleNext = () => {
+    if (assessment.currentQuestionIndex < assessment.questions.length - 1) {
+      dispatch(nextQuestion());
+    }
+  };
+
+  const handlePrev = () => {
+    if (assessment.currentQuestionIndex > 0) {
+      dispatch(prevQuestion());
+    }
+  };
+
+  const handleFinishAssessment = async () => {
+    if (userAnswer && userId) {
+      try {
+        const answers = userAnswer.map((ua) => ua.answer);
+        const res = await finishAssessment(answers, userId);
+        toast({
+          description: res.message,
+          className: "bg-green-600 text-white font-semibold",
+        });
+        navigate("/dashboard/skillsAssessment");
+        console.log(res);
+      } catch (error: any) {
+        console.error(
+          "Failed to start assessment:",
+          error.response?.data || error.message
+        );
+      }
+    }
+  };
+
+  if (!currentQuestion) {
+    return <div>Loading...</div>;
+  }
+  return (
+    <div className="w-full flex flex-col items-center justify-center bg-gray-100">
+      <div className="max-w-2xl w-full bg-white p-6 rounded-lg shadow-md">
+        <h1 className="text-xl font-bold text-center text-blue-600 mb-4">
+          {skill} Assessment
+        </h1>
+        <div className="flex justify-end text-gray-500 mb-4">
+          <span>15:00</span>
+        </div>
+
+        <h2 className="text-lg font-semibold mb-2">
+          Multiple Choice Question - {skill}
+        </h2>
+        <p className="text-gray-700 font-medium mb-4">
+          Question {assessment.currentQuestionIndex + 1} of{" "}
+          {assessment.questions.length}
+        </p>
+        <p className="text-gray-800 text-base mb-6">
+          {currentQuestion.questionText}
+        </p>
+
+        <div className="space-y-4">
+          {currentQuestion.options.map((option, index) => (
+            <div
+              key={index}
+              onClick={() => handleOptionSelect(option)}
+              className={`p-3 border rounded-lg cursor-pointer transition ${
+                isOptionSelected(option)
+                  ? "bg-blue-100 border-blue-500"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <Label className=" flex items-center cursor-pointer">
+                <input
+                  type="raido"
+                  name="answer"
+                  value={option}
+                  checked={isOptionSelected(option)}
+                  readOnly
+                  className="focus-visible:ring-transparent focus-visible:outline-none focus-visible:border-none w-full bg-transparent mr-3 cursor-pointer"
+                />
+              </Label>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex justify-between">
+          {currentQuestionIndex > 0 && (
+            <button
+              onClick={handlePrev}
+              className="px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Previous
+            </button>
+          )}
+          <button
+            onClick={
+              assessment.currentQuestionIndex ===
+              assessment.questions.length - 1
+                ? handleFinishAssessment // Call handleFinishAssessment on the last question
+                : handleNext // Otherwise, go to the next question
+            }
+            className="px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800"
+          >
+            {assessment.currentQuestionIndex === assessment.questions.length - 1
+              ? "Finish Assessment"
+              : "Next"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default UserSkillAssessment;
