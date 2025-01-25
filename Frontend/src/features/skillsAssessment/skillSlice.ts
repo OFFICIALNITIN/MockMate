@@ -1,21 +1,25 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+interface Question {
+  difficulty: string;
+  questionText: string;
+  options: string[];
+}
+
+interface Assessment {
+  skillName: string | null | undefined;
+  questions: Question[];
+  currentQuestionIndex: number;
+  userAnswer: { questionIndex: number; answer: string }[];
+  score: number;
+  level?: string | null;
+}
+
 interface AssessmentState {
-  role: string | null;
+  role?: string | null | undefined;
   skills: string[];
   currentStep: number;
-  assessment: {
-    skillName: string | null;
-    questions: {
-      difficulty: string;
-      questionText: string;
-      options: string[];
-      userAnswer: string | null;
-    }[];
-    currentQuestionIndex: number;
-    score: number;
-    level: string | null;
-  };
+  assessment: Assessment;
   loading: boolean;
   error: string | null;
 }
@@ -28,6 +32,7 @@ const initialState: AssessmentState = {
     skillName: null,
     questions: [],
     currentQuestionIndex: 0,
+    userAnswer: [],
     score: 0,
     level: null,
   },
@@ -71,9 +76,10 @@ const skillsSlice = createSlice({
       state.assessment.skillName = action.payload.skillName;
       state.assessment.questions = action.payload.questions.map((q) => ({
         ...q,
-        userAnswer: null,
+        userAnswer: [],
       }));
       state.assessment.currentQuestionIndex = 0;
+      state.assessment.userAnswer = [];
       state.assessment.score = 0;
       state.assessment.level = null;
       state.loading = false;
@@ -88,8 +94,17 @@ const skillsSlice = createSlice({
       state,
       action: PayloadAction<{ questionIndex: number; answer: string }>
     ) {
-      state.assessment.questions[action.payload.questionIndex].userAnswer =
-        action.payload.answer;
+      const { questionIndex, answer } = action.payload;
+
+      const existingAnswerIndex = state.assessment.userAnswer.findIndex(
+        (ua) => ua.questionIndex === questionIndex
+      );
+
+      if (existingAnswerIndex >= 0) {
+        state.assessment.userAnswer[existingAnswerIndex].answer = answer;
+      } else {
+        state.assessment.userAnswer.push({ questionIndex, answer });
+      }
     },
 
     setAssessmentScore(state, action: PayloadAction<number>) {
@@ -98,6 +113,21 @@ const skillsSlice = createSlice({
 
     setAssessmentLevel(state, action: PayloadAction<string>) {
       state.assessment.level = action.payload;
+    },
+
+    nextQuestion(state) {
+      if (
+        state.assessment.currentQuestionIndex <
+        state.assessment.questions.length - 1
+      ) {
+        state.assessment.currentQuestionIndex += 1;
+      }
+    },
+
+    prevQuestion(state) {
+      if (state.assessment.currentQuestionIndex > 0) {
+        state.assessment.currentQuestionIndex -= 1;
+      }
     },
   },
 });
@@ -113,6 +143,8 @@ export const {
   submitAnswer,
   setAssessmentScore,
   setAssessmentLevel,
+  nextQuestion,
+  prevQuestion,
 } = skillsSlice.actions;
 
 export default skillsSlice.reducer;
