@@ -3,19 +3,19 @@ const User = require("../models/User");
 const Skill = require("../models/Skills");
 
 const startAssessment = async (req, res) => {
-  const { skillname, userId } = req.body;
+  const { skillName, userId } = req.body;
 
   try {
-    const skill = await Skill.findOne({ skillName: skillname });
+    const skill = await Skill.findOne({ skillName: skillName });
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
     }
-    const questions = await generateQuestions(skillname);
-    console.log(questions);
+
+    const questions = await generateQuestions(skillName);
 
     // Store questions in the session
     req.session.assessment = {
-      skillname,
+      skillName,
       questions: questions.map((q) => ({
         ...q,
         userAnswer: null,
@@ -36,7 +36,7 @@ const startAssessment = async (req, res) => {
     res.status(201).json({
       message: "Assessment started",
       questions: questions.map((q) => ({
-        difficulty: q.difficulty,
+        difficulty: q.level,
         questionText: q.questionText,
         options: q.options,
       })),
@@ -53,7 +53,7 @@ const submitAssessment = async (req, res) => {
     return res.status(400).json({ error: "No active assessment" });
   }
 
-  const { questions, skillname } = req.session.assessment;
+  const { questions, skillName } = req.session.assessment;
   let totalScore = 0;
   let maxScore = 0;
 
@@ -81,7 +81,7 @@ const submitAssessment = async (req, res) => {
   }
 
   try {
-    const skill = await Skill.findOne({ skillName: skillname });
+    const skill = await Skill.findOne({ skillName: skillName });
 
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
@@ -99,10 +99,11 @@ const submitAssessment = async (req, res) => {
         new: true,
       }
     );
+
     res.status(200).json({
       message: "Assessment completed.",
       score: percentage.toFixed(2),
-      skillLevel: `${skillname} - ${level}`,
+      skillLevel: `${skillName} - ${level}`,
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to update user skill level." });
