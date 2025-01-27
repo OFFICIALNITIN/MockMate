@@ -12,6 +12,7 @@ interface userState {
   profileImage: string | null;
   roleName: string | null;
   skillCount: number | null;
+  isProfileSetup: boolean;
   loading: boolean;
   error: boolean;
 }
@@ -28,6 +29,7 @@ const initialState: userState = {
   profileImage: null,
   roleName: null,
   skillCount: 0,
+  isProfileSetup: false,
   loading: false,
   error: false,
 };
@@ -61,12 +63,14 @@ const userSlice = createSlice({
       state.college = action.payload.college;
       state.year = action.payload.year;
       state.branch = action.payload.branch;
+      state.isProfileSetup = true;
       state.loading = false;
     },
 
     updateUserFailure(state) {
       state.loading = false;
       state.error = true;
+      state.isProfileSetup = false;
     },
 
     updateUserRole(

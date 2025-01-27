@@ -47,7 +47,7 @@ const LoginPage = () => {
       const token = response?.data?.token;
       const email = response?.data?.user?.email;
       const name = response?.data?.user?.name;
-      const role = response?.data?.user?.role.roleName;
+      const role = response?.data?.user?.role?.roleName || null;
       const userId = response?.data?.user?._id;
       console.log(role);
       dispatch(loginSuccess({ username, name, token, email, userId }));

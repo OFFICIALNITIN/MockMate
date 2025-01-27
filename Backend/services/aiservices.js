@@ -25,6 +25,7 @@ const generateQuestions = async (skillName) => {
           "correctOption": "Correct Answer"
         }
       ]
+        
     `;
 
     // Schema Definition

@@ -1,7 +1,9 @@
-// import { useDispatch, useSelector } from "react-redux";
-
-// import { decrement, increment } from "./features/counter/counterSlice";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import LoginPage from "./components/login-page/LoginPage";
 import LandingPage from "./pages/LandingPage";
 import { useRef } from "react";
@@ -9,14 +11,13 @@ import SignUp from "./components/signup-page/SignUp";
 import Dashboard from "./pages/Dashboard";
 import PrivateRoute from "./components/PrivateRoute";
 import { Toaster } from "@/components/ui/toaster";
+import { bouncy } from "ldrs";
+import { useSelector } from "react-redux";
+import { RootState } from "./store";
+
+bouncy.register();
 
 function App() {
-  // const count = useSelector(
-  //   (state: { counter: { value: number } }) => state.counter.value
-  // );
-
-  // const dispatch = useDispatch();
-
   const homeRef = useRef(null);
   const prepRef = useRef(null);
 
@@ -24,12 +25,19 @@ function App() {
     <Router>
       <main className="h-screen w-full">
         <Routes>
+          {/* Landing Page */}
           <Route
             path="/"
             element={<LandingPage homeRef={homeRef} prepRef={prepRef} />}
           />
+
+          {/* Login */}
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Sign Up */}
           <Route path="/sign-up" element={<SignUp />} />
+
+          {/* Protected Dashboard Routes */}
           <Route
             path="/dashboard/*"
             element={
@@ -38,6 +46,9 @@ function App() {
               </PrivateRoute>
             }
           />
+
+          {/* Fallback for unmatched routes */}
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
       <Toaster />

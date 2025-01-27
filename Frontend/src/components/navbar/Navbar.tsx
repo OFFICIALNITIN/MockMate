@@ -10,7 +10,7 @@ interface LandingPageProps {
 }
 
 const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
-  const user = useSelector((state: RootState) => state.auth.user);
+  const user = useSelector((state: RootState) => state.auth.token);
 
   const scrollToSection = (sectionRef: React.RefObject<HTMLElement>) => {
     sectionRef.current?.scrollIntoView({ behavior: "smooth" });

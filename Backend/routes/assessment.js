@@ -8,13 +8,21 @@ const router = express.Router();
 //Start AI-Based Assessment
 router.post("/start", async (req, res) => {
   const { skillName, userId } = req.body;
+  console.log(req.body);
 
   try {
     const skill = await Skill.findOne({ skillName: skillName });
+
     console.log(skill);
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
     }
+
+    const user = await User.findById(userId);
+    if (user.skills.some((s) => s.skill.toString() === skill._id.toString())) {
+      return res.status(400).json({ error: "Skill already added to user." });
+    }
+
     const questions = await generateQuestions(skillName);
     console.log(questions);
 

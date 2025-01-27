@@ -7,6 +7,7 @@ import SetupProfile from "./SetupProfile";
 import SkillSetup from "./SkillSetup";
 import SkillAssessment from "./SkillAssessment";
 import UserSkillAssessment from "@/components/SkillAssessmentPage/UserSkillAssessment";
+import DashboardPrivateRoute from "@/components/DashboardPrivateRoute";
 
 const Dashboard = () => {
   return (
@@ -14,12 +15,19 @@ const Dashboard = () => {
       <SidebarProvider>
         <AppSidebar />
         <Routes>
-          <Route path="/" element={<MainContent />} />
-          <Route path="/setup-profile" element={<SetupProfile />} />
-          <Route path="/setup-skills" element={<SkillSetup />} />
-          <Route path="/skillsAssessment" element={<SkillAssessment />} />
           <Route
-            path="/assessment/:userId/:skill"
+            path="/"
+            element={
+              <DashboardPrivateRoute>
+                <MainContent />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route path="setup-profile" element={<SetupProfile />} />
+          <Route path="setup-skills" element={<SkillSetup />} />
+          <Route path="skillsAssessment" element={<SkillAssessment />} />
+          <Route
+            path="assessment/:userId/:skill"
             element={<UserSkillAssessment />}
           />
         </Routes>

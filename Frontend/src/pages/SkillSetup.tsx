@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 const SkillSetup = () => {
   const { currentStep } = useSelector((state: RootState) => state.skills);
-  const { recommendedSkills, selectedSkills } = useSelector(
+  const { recommendedSkills, selectedSkills, loading } = useSelector(
     (state: RootState) => state.roles
   );
 
@@ -57,59 +57,67 @@ const SkillSetup = () => {
 
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
-      <h1 className="text-3xl font-semibold mb-6">Skills Setup</h1>
-      <div className="max-w-4xl flex flex-row items-center justify-center mx-3 py-2 ">
-        <StepProgress currentStep={currentStep} />
-      </div>
-      <div className="w-full flex flex-row  text-center justify-center mt-4 mb-4">
-        <p className="max-w-2xl text-lg text-gray-600">
-          Based on your selected role, we recommend the following skills. Please
-          select the skills you want to focus on.
-        </p>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        {recommendedSkills.map((skill: string) => (
-          <Card
-            key={skill}
-            onClick={() => toggleSkill(skill)}
-            className={`flex flex-col items-center justify-center hover:drop-shadow-lg cursor-pointer ${
-              selectedSkills.includes(skill)
-                ? "bg-blue-500 text-white border-blue-500"
-                : "bg-white text-gray-800 border-gray-300"
-            }`}
-          >
-            <CardContent
-              className={`flex flex-row items-center justify-center mt-5 `}
-            >
-              <img
-                src={skillIcons[skill]}
-                alt={`${skill} icon`}
-                className="w-12 h-12 mb-2"
-              />
-              {/* <span className="">
+      {loading ? (
+        <div className="flex items-center justify-center h-screen">
+          <l-bouncy size="60" speed="1.5" color="blue"></l-bouncy>
+        </div>
+      ) : (
+        <>
+          <h1 className="text-3xl font-semibold mb-6">Skills Setup</h1>
+          <div className="max-w-4xl flex flex-row items-center justify-center mx-3 py-2 ">
+            <StepProgress currentStep={currentStep} />
+          </div>
+          <div className="w-full flex flex-row  text-center justify-center mt-4 mb-4">
+            <p className="max-w-2xl text-lg text-gray-600">
+              Based on your selected role, we recommend the following skills.
+              Please select the skills you want to focus on.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {recommendedSkills.map((skill: string) => (
+              <Card
+                key={skill}
+                onClick={() => toggleSkill(skill)}
+                className={`flex flex-col items-center justify-center hover:drop-shadow-lg cursor-pointer ${
+                  selectedSkills.includes(skill)
+                    ? "bg-blue-500 text-white border-blue-500"
+                    : "bg-white text-gray-800 border-gray-300"
+                }`}
+              >
+                <CardContent
+                  className={`flex flex-row items-center justify-center mt-5 `}
+                >
+                  <img
+                    src={skillIcons[skill]}
+                    alt={`${skill} icon`}
+                    className="w-12 h-12 mb-2"
+                  />
+                  {/* <span className="">
                 <Check className="text-black" />
-              </span> */}
-            </CardContent>
-            <CardFooter className="mt-2">
-              <p className="font-semibold">{skill}</p>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-      <div className="mt-10 flex flex-row justify-between">
-        <Button
-          onClick={handleOnClickBack}
-          className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
-        >
-          Back
-        </Button>
-        <Button
-          onClick={handleOnClickNext}
-          className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
-        >
-          Next
-        </Button>
-      </div>
+                </span> */}
+                </CardContent>
+                <CardFooter className="mt-2">
+                  <p className="font-semibold">{skill}</p>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+          <div className="mt-10 flex flex-row justify-between">
+            <Button
+              onClick={handleOnClickBack}
+              className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
+            >
+              Back
+            </Button>
+            <Button
+              onClick={handleOnClickNext}
+              className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
+            >
+              Next
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 };

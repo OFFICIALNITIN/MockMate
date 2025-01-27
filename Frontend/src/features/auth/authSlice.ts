@@ -8,7 +8,6 @@ interface AuthState {
     name: string;
   } | null;
   token: string | null;
-  isProfileSetup: boolean;
   otpSent: boolean;
   loading: boolean;
   error: string | null;
@@ -17,7 +16,6 @@ interface AuthState {
 const initialState: AuthState = {
   user: null,
   token: null,
-  isProfileSetup: false,
   otpSent: false,
   loading: false,
   error: null,
@@ -108,10 +106,6 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.loading = false;
-    },
-
-    updateIsProfileSetupStatus(state) {
-      state.isProfileSetup = true;
     },
   },
 });

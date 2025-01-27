@@ -91,7 +91,7 @@ const SignUp = () => {
     const { username, email, password, name } = formData;
     dispatch(verifyOtpRequest());
     try {
-      const response: AxiosResponse = await verifyOtpAndRegister(
+      const response = await verifyOtpAndRegister(
         email,
         completedOTP,
         username,
@@ -99,16 +99,16 @@ const SignUp = () => {
         password
       );
       console.log(response);
-      const userId = response.data?.newUser?._id;
-      const Username = response.data?.newUser?.username;
-      const Email = response.data?.newUser?.email;
-      const Name = response.data?.newUser?.name;
+      const userId = response.newUser?._id;
+      const Username = response.newUser?.username;
+      const Email = response.newUser?.email;
+      const Name = response.newUser?.name;
       dispatch(verifyOtpSuccess({ userId, Username, Email, Name }));
       toast({
         description: "user registered successfully",
       });
       setTimeout(() => {
-        navigate("/");
+        navigate("/login");
       }, 1000);
       console.log("OTP verified and user registered", response);
     } catch (error) {
@@ -269,7 +269,7 @@ const SignUp = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <OTPInput onComplete={handleOTPComplete} />
+              <OTPInput length={6} onComplete={handleOTPComplete} />
               {otp && (
                 <p className="mt-4 text-sm text-green-600">
                   OTP entered: {otp}

@@ -9,11 +9,14 @@ interface PrivateRouteProps {
 
 const PrivateRoute = ({ children }: PrivateRouteProps) => {
   const user = useSelector((state: RootState) => state.auth.user);
+  const { isProfileSetup } = useSelector((state: RootState) => state.users);
+  console.log(isProfileSetup);
   const token = localStorage.getItem("token");
 
   if (!user && !token) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
+
   return children;
 };
 

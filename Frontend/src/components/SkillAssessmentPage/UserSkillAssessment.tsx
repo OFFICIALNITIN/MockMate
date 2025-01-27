@@ -7,6 +7,7 @@ import {
   prevQuestion,
   startAssessmentRequest,
   startAssessmentSuccess,
+  stateAssessmentFailure,
   submitAnswer,
 } from "@/features/skillsAssessment/skillSlice";
 import { RootState } from "@/store";
@@ -50,6 +51,7 @@ const UserSkillAssessment = () => {
             })
           );
         } catch (error: any) {
+          dispatch(stateAssessmentFailure(error));
           console.error(
             "Failed to start assessment:",
             error.response?.data || error.message
@@ -113,7 +115,11 @@ const UserSkillAssessment = () => {
   };
 
   if (!currentQuestion) {
-    return <div>Loading...</div>;
+    return (
+      <div className="w-full flex flex-col items-center justify-center bg-gray-100">
+        <l-bouncy size="45" speed="1.75" color="blue"></l-bouncy>
+      </div>
+    );
   }
   return (
     <div className="w-full flex flex-col items-center justify-center bg-gray-100">

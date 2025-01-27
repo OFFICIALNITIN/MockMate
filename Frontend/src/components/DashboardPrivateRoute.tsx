@@ -1,0 +1,23 @@
+import { RootState } from "@/store";
+import { ReactNode } from "react";
+import { useSelector } from "react-redux";
+import { Navigate } from "react-router-dom";
+
+interface PrivateRouteProps {
+  children: ReactNode;
+}
+
+const DashboardPrivateRoute = ({ children }: PrivateRouteProps) => {
+  const user = useSelector((state: RootState) => state.auth.user);
+  const { isProfileSetup } = useSelector((state: RootState) => state.users);
+  console.log(isProfileSetup);
+  const token = localStorage.getItem("token");
+
+  if (user && !isProfileSetup) {
+    return <Navigate to="/dashboard/setup-profile" />;
+  }
+
+  return children;
+};
+
+export default DashboardPrivateRoute;

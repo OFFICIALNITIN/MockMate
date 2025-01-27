@@ -1,4 +1,10 @@
-import React, { useState, useRef, KeyboardEvent, ClipboardEvent } from "react";
+import React, {
+  useState,
+  useRef,
+  KeyboardEvent,
+  ClipboardEvent,
+  useEffect,
+} from "react";
 import { Input } from "@/components/ui/input";
 
 interface OTPInputProps {
@@ -9,6 +15,7 @@ interface OTPInputProps {
 export function OTPInput({ length = 6, onComplete }: OTPInputProps) {
   const [otp, setOtp] = useState<string[]>(new Array(length).fill(""));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const prevOtpRef = useRef<string>("");
 
   const handleChange = (element: HTMLInputElement, index: number) => {
     if (isNaN(Number(element.value))) return false;
@@ -54,9 +61,15 @@ export function OTPInput({ length = 6, onComplete }: OTPInputProps) {
     inputRefs.current[pastedArray.length - 1]?.focus();
   };
 
-  React.useEffect(() => {
-    if (otp.every((digit) => digit !== "")) {
-      onComplete?.(otp.join(""));
+  // Trigger onComplete when OTP is fully entered and unique
+  useEffect(() => {
+    const otpString = otp.join("");
+    if (
+      otp.every((digit) => digit !== "") &&
+      otpString !== prevOtpRef.current
+    ) {
+      prevOtpRef.current = otpString; // Store the current OTP to avoid duplicate calls
+      onComplete?.(otpString); // Trigger the callback with the complete OTP
     }
   }, [otp, onComplete]);
 
