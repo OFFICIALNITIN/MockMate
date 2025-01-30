@@ -5,6 +5,7 @@ const authRoutes = require("./routes/auth");
 const roleRoutes = require("./routes/role");
 const assessmentRoutes = require("./routes/assessment");
 const uploadRoute = require("./routes/upload.js");
+const roadmapRoutes = require("./routes/roadmaps");
 
 const { RedisStore } = require("connect-redis");
 const session = require("express-session");
@@ -53,6 +54,7 @@ async function startServer() {
   app.use("/api/roles", roleRoutes);
   app.use("/api/assessments", assessmentRoutes);
   app.use("/api/upload", uploadRoute);
+  app.use("/api/roadmap", roadmapRoutes); 
 
   // Test Route
   app.get("/", (req, res) => {
