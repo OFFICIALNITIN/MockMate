@@ -1,20 +1,24 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const userProgressSchema = new mongoose.Schema({
   user_id: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // Reference to the Users Table
+    ref: "User", // Reference to the Users Table
     required: true,
+  },
+  role_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Role",
   },
   skill_id: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Skill', // Reference to the Skills Table
+    ref: "Skill", // Reference to the Skills Table
     required: true,
   },
   status: {
     type: String,
-    enum: ['not started', 'in progress', 'completed'],
-    default: 'not started',
+    enum: ["not started", "in progress", "completed"],
+    default: "not started",
   },
   score: {
     type: Number,
@@ -22,4 +26,4 @@ const userProgressSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('UserProgress', userProgressSchema);
+module.exports = mongoose.model("UserProgress", userProgressSchema);

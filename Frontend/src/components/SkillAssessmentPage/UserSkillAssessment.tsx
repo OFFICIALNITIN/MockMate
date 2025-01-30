@@ -1,4 +1,5 @@
 import {
+  checkStatus,
   finishAssessment,
   startAssessment,
 } from "@/features/skillsAssessment/skillsAPI";
@@ -6,13 +7,14 @@ import {
   nextQuestion,
   prevQuestion,
   setAssessmentScore,
+  setAssessmentStartTime,
   startAssessmentRequest,
   startAssessmentSuccess,
   stateAssessmentFailure,
   submitAnswer,
 } from "@/features/skillsAssessment/skillSlice";
 import { RootState } from "@/store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { Label } from "../ui/label";
@@ -20,8 +22,12 @@ import { useToast } from "@/hooks/use-toast";
 
 const UserSkillAssessment = () => {
   const { userId, skill } = useParams();
+  const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [isTimeUp, setIsTimeUp] = useState(false);
 
-  const { assessment } = useSelector((state: RootState) => state.skills);
+  const { assessment, startTime } = useSelector(
+    (state: RootState) => state.skills
+  );
   const currentQuestion = assessment.questions[assessment.currentQuestionIndex];
   const currentQuestionIndex = assessment.currentQuestionIndex;
   const userAnswer = assessment.userAnswer;
@@ -32,6 +38,39 @@ const UserSkillAssessment = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   console.log(userId, skill);
+
+  useEffect(() => {
+    if (startTime) {
+      const calculateRemainingTime = () => {
+        const now = Date.now();
+        const elapsed = now - startTime!;
+        return Math.max(0, 900000 - elapsed);
+      };
+
+      setTimeLeft(calculateRemainingTime());
+
+      const timer = setInterval(() => {
+        setTimeLeft((prev) => {
+          const newTime = prev - 1000;
+          if (newTime <= 0) {
+            clearInterval(timer);
+            setIsTimeUp(true);
+            return 0;
+          }
+          return newTime;
+        });
+      }, 1000);
+
+      return () => clearInterval(timer);
+    }
+  }, [startTime]);
+
+  useEffect(() => {
+    if (isTimeUp) {
+      handleFinishAssessment();
+    }
+  }, [isTimeUp]);
+
   useEffect(() => {
     if (skill && userId) {
       const start = async () => {
@@ -45,10 +84,12 @@ const UserSkillAssessment = () => {
             options: q.options,
             userAnswer: [],
           }));
+          const startTime = res.startTime;
           dispatch(
             startAssessmentSuccess({
               skillName: skill,
               questions: formatedQuestions,
+              startTime: startTime,
             })
           );
         } catch (error: any) {
@@ -64,6 +105,27 @@ const UserSkillAssessment = () => {
       console.error("Skill or User ID not found");
     }
   }, [skill, userId, dispatch]);
+
+  useEffect(() => {
+    const checkExistingAssessment = async () => {
+      try {
+        const response = await checkStatus(skill!);
+        if (response.active) {
+          dispatch(setAssessmentStartTime(response.startTime));
+        }
+      } catch (error) {
+        console.error("Error checking assessment status:", error);
+      }
+    };
+
+    if (skill) checkExistingAssessment();
+  }, [skill, dispatch]);
+
+  const formatTime = (milliseconds: number) => {
+    const minutes = Math.floor(milliseconds / 60000);
+    const seconds = Math.floor((milliseconds % 60000) / 1000);
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  };
 
   const handleOptionSelect = (selectedOption: string) => {
     if (assessment.currentQuestionIndex < assessment.questions.length) {
@@ -96,14 +158,22 @@ const UserSkillAssessment = () => {
   };
 
   const handleFinishAssessment = async () => {
-    if (userAnswer && userId) {
+    if (isTimeUp && userAnswer && userId) {
       try {
         const answers = userAnswer.map((ua) => ua.answer);
         const res = await finishAssessment(answers, userId);
-        toast({
-          description: res.message,
-          className: "bg-green-600 text-white font-semibold",
-        });
+
+        if (res.error === "Assessment time expired") {
+          toast({
+            variant: "destructive",
+            description: "Time expired! Assessment submitted automatically.",
+          });
+        } else {
+          toast({
+            description: res.message,
+            className: "bg-green-600 text-white font-semibold",
+          });
+        }
         navigate("/dashboard/skillsAssessment");
         console.log(res);
         const score = res?.data.score;
@@ -131,7 +201,7 @@ const UserSkillAssessment = () => {
           {skill} Assessment
         </h1>
         <div className="flex justify-end text-gray-500 mb-4">
-          <span>15:00</span>
+          <span>{formatTime(timeLeft)}</span>
         </div>
 
         <h2 className="text-lg font-semibold mb-2">

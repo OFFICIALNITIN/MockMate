@@ -122,7 +122,7 @@ const SetupProfile = () => {
         console.error("Selected role name is null");
       }
       dispatch(nextStep());
-      navigate("dashboard/setup-skills");
+      navigate("/dashboard/setup-skills");
     } catch (error) {
       console.log(error);
       dispatch(updateUserFailure());

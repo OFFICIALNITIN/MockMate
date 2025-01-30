@@ -20,6 +20,7 @@ interface AssessmentState {
   skills: string[];
   currentStep: number;
   assessment: Assessment;
+  startTime: number | null;
   loading: boolean;
   error: string | null;
 }
@@ -36,6 +37,7 @@ const initialState: AssessmentState = {
     score: 0,
     level: null,
   },
+  startTime: null,
   loading: false,
   error: null,
 };
@@ -71,6 +73,7 @@ const skillsSlice = createSlice({
           questionText: string;
           options: string[];
         }[];
+        startTime: null;
       }>
     ) {
       state.assessment.skillName = action.payload.skillName;
@@ -82,6 +85,7 @@ const skillsSlice = createSlice({
       state.assessment.userAnswer = [];
       state.assessment.score = 0;
       state.assessment.level = null;
+      state.startTime = action.payload.startTime;
       state.loading = false;
     },
 
@@ -92,7 +96,7 @@ const skillsSlice = createSlice({
 
     submitAnswer(
       state,
-      action: PayloadAction<{ questionIndex: number; answer: string  }>
+      action: PayloadAction<{ questionIndex: number; answer: string }>
     ) {
       const { questionIndex, answer } = action.payload;
 
@@ -113,6 +117,12 @@ const skillsSlice = createSlice({
 
     setAssessmentLevel(state, action: PayloadAction<string>) {
       state.assessment.level = action.payload;
+    },
+    setAssessmentStartTime(
+      state,
+      action: PayloadAction<{ startTime: number }>
+    ) {
+      state.startTime = action.payload.startTime;
     },
 
     nextQuestion(state) {
@@ -145,6 +155,7 @@ export const {
   setAssessmentLevel,
   nextQuestion,
   prevQuestion,
+  setAssessmentStartTime,
 } = skillsSlice.actions;
 
 export default skillsSlice.reducer;

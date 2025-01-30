@@ -1,7 +1,6 @@
 // const mongoose = require('mongoose');
 
-
-// // subtopics schema 
+// // subtopics schema
 // const TaskSchema = new mongoose.Schema({
 //   name: { type: String, required: true },
 //   isCompleted: { type: Boolean, default: false },
@@ -9,15 +8,13 @@
 //   resources: [{ type: String }],
 // });
 
-// // milestones schema //  subsskills schema 
+// // milestones schema //  subsskills schema
 // const MilestoneSchema = new mongoose.Schema({
 //   title: { type: String, required: true },
 //   description: { type: String },
 //   tasks: [TaskSchema],
 //   isCompleted: { type: Boolean, default: false },
 // });
-
-
 
 // const RoadmapSchema = new mongoose.Schema({
 
@@ -34,13 +31,17 @@
 // const Roadmap = mongoose.model('Roadmap', RoadmapSchema);
 // module.exports = Roadmap;
 
-
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const roadmapSchema = new mongoose.Schema({
+  role_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Role",
+    required: true,
+  },
   skill_id: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Skill', // Reference to the Skills Table
+    ref: "Skill", // Reference to the Skills Table
     required: true,
   },
   step_name: {
@@ -57,4 +58,4 @@ const roadmapSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('Roadmap', roadmapSchema);
+module.exports = mongoose.model("Roadmap", roadmapSchema);

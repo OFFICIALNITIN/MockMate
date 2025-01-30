@@ -5,6 +5,14 @@ const Skill = require("../models/Skills");
 const startAssessment = async (req, res) => {
   const { skillName, userId } = req.body;
 
+  //Checking for existing assessment
+  if (req.session.assessment?.skillName === skillName) {
+    return res.status(200).json({
+      message: "Resuming existing assessment",
+      questions: req.session.assessment.questions,
+      startTime: req.session.assessment.startTime,
+    });
+  }
   try {
     const skill = await Skill.findOne({ skillName: skillName });
     if (!skill) {
@@ -21,6 +29,7 @@ const startAssessment = async (req, res) => {
         userAnswer: null,
       })),
       score: 0,
+      startTime: Date.now(),
     };
 
     await User.findByIdAndUpdate(
@@ -40,6 +49,7 @@ const startAssessment = async (req, res) => {
         questionText: q.questionText,
         options: q.options,
       })),
+      startTime: req.session.assessment.startTime,
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to generate assessment." });
@@ -51,6 +61,12 @@ const submitAssessment = async (req, res) => {
 
   if (!req.session.assessment) {
     return res.status(400).json({ error: "No active assessment" });
+  }
+
+  const timeElapsed = Date.now() - req.session.assessment.startTime;
+  if (timeElapsed > 900000) {
+    req.session.destroy();
+    return res.status(400).json({ error: "Assessment time expired" });
   }
 
   const { questions, skillName } = req.session.assessment;
@@ -114,7 +130,20 @@ const submitAssessment = async (req, res) => {
   req.session.destroy();
 };
 
+const checkStatus = (req, res) => {
+  if (req.session.assessment) {
+    res.json({
+      active: true,
+      skillName: req.session.assessment.skillName,
+      startTime: req.session.assessment.startTime,
+    });
+  } else {
+    res.json({ active: false });
+  }
+};
+
 module.exports = {
   startAssessment,
   submitAssessment,
+  checkStatus,
 };
