@@ -13,7 +13,7 @@ const DashboardPrivateRoute = ({ children }: PrivateRouteProps) => {
   console.log(isProfileSetup);
   const token = localStorage.getItem("token");
 
-  if (user && !isProfileSetup) {
+  if (user && isProfileSetup === false) {
     return <Navigate to="/dashboard/setup-profile" />;
   }
 

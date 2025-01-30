@@ -117,13 +117,16 @@ const updateUser = async (req, res) => {
         college,
         year,
         branch,
+        isProfileSetup: true,
       },
 
       { new: true }
     );
 
     res.status(200).json({ message: "User updated", updatedUser });
-  } catch (error) {}
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 };
 
 module.exports = { signupUser, verifyOtpAndRegister, signinUser, updateUser };

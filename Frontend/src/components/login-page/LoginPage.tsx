@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import { AxiosError } from "axios";
+import { updateIsProfileSetup } from "@/features/user/userSlice";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
@@ -49,8 +50,11 @@ const LoginPage = () => {
       const name = response?.data?.user?.name;
       const role = response?.data?.user?.role?.roleName || null;
       const userId = response?.data?.user?._id;
+      const isProfileSetup = response?.data?.user?.isProfileSetup;
+      console.log(isProfileSetup);
       console.log(role);
       dispatch(loginSuccess({ username, name, token, email, userId }));
+      dispatch(updateIsProfileSetup({ isProfileSetup }));
       toast({
         description: "LogIn success 🎉",
         className: "bg-green-600 text-white font-semibold",

@@ -92,6 +92,7 @@ const submitAssessment = async (req, res) => {
       {
         $set: {
           "skills.$[elem].level": level,
+          "skills.$[elem].score": percentage.toFixed(2),
         },
       },
       {

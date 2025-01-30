@@ -92,7 +92,7 @@ const skillsSlice = createSlice({
 
     submitAnswer(
       state,
-      action: PayloadAction<{ questionIndex: number; answer: string }>
+      action: PayloadAction<{ questionIndex: number; answer: string  }>
     ) {
       const { questionIndex, answer } = action.payload;
 

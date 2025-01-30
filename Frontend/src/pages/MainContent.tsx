@@ -25,7 +25,7 @@ const MainContent = () => {
             {
               name: "Manage Profile & Skills",
               icon: User,
-              link: "/dashboard/setup-profile",
+              link: "",
             },
           ].map((card) => (
             <div
@@ -33,7 +33,7 @@ const MainContent = () => {
               className="bg-gradient-to-r from-[#2C85FE] to-[#67AAFD] text-white p-6 rounded-lg 
               shadow-sm hover:shadow-lg transition-shadow duration-200"
             >
-              <Link to={card.link ? card.link : "dashboard/"}>
+              <Link to={card.link ? card.link : "/dashboard"}>
                 <card.icon className="h-8 w-8 mb-3" />
                 <h3 className="font-semibold">{card.name}</h3>
               </Link>

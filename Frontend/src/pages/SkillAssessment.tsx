@@ -7,6 +7,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import {
+  nextStep,
   previousStep,
   setRole,
   setSkills,
@@ -40,6 +41,11 @@ const SkillAssessment = () => {
   const handleOnClickBack = () => {
     dispatch(previousStep());
     navigate("/dashboard/setup-skills");
+  };
+
+  const handleOnFinishAssessment = () => {
+    dispatch(nextStep());
+    navigate("/dashboard");
   };
 
   return (
@@ -79,6 +85,14 @@ const SkillAssessment = () => {
           className="w-[100px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
         >
           Back
+        </Button>
+      </div>
+      <div className="absolute bottom-3 right-2">
+        <Button
+          onClick={handleOnFinishAssessment}
+          className="w-[200px] rounded-2xl bg-blue-500 hover:bg-white hover:text-blue-500"
+        >
+          Finish assessment
         </Button>
       </div>
     </div>

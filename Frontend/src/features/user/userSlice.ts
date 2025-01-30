@@ -53,6 +53,7 @@ const userSlice = createSlice({
         college: string;
         year: string;
         branch: string;
+        isProfileSetup: boolean;
       }>
     ) {
       state.userId = action.payload.userId;
@@ -63,7 +64,7 @@ const userSlice = createSlice({
       state.college = action.payload.college;
       state.year = action.payload.year;
       state.branch = action.payload.branch;
-      state.isProfileSetup = true;
+      state.isProfileSetup = action.payload.isProfileSetup;
       state.loading = false;
     },
 
@@ -81,6 +82,13 @@ const userSlice = createSlice({
     ) {
       state.roleName = action.payload.roleName;
     },
+
+    updateIsProfileSetup(
+      state,
+      action: PayloadAction<{ isProfileSetup: boolean }>
+    ) {
+      state.isProfileSetup = action.payload.isProfileSetup;
+    },
   },
 });
 
@@ -89,6 +97,7 @@ export const {
   updateUserSuccess,
   updateUserFailure,
   updateUserRole,
+  updateIsProfileSetup,
 } = userSlice.actions;
 
 export default userSlice.reducer;

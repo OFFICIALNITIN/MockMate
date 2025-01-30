@@ -12,7 +12,7 @@ const generateQuestions = async (skillName) => {
       - 3 Hard
       
       For each question:
-      - Provide a clear and concise question.
+      - Provide a clear and concise question. 
       - Include 4 unique and plausible answer options related to the topic.
       - Clearly indicate the correct answer from the options.
 

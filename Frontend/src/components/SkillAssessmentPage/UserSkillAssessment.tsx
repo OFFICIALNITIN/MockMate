@@ -5,6 +5,7 @@ import {
 import {
   nextQuestion,
   prevQuestion,
+  setAssessmentScore,
   startAssessmentRequest,
   startAssessmentSuccess,
   stateAssessmentFailure,
@@ -105,6 +106,8 @@ const UserSkillAssessment = () => {
         });
         navigate("/dashboard/skillsAssessment");
         console.log(res);
+        const score = res?.data.score;
+        dispatch(setAssessmentScore(score));
       } catch (error: any) {
         console.error(
           "Failed to start assessment:",
