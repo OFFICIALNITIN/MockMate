@@ -8,6 +8,7 @@ import {
   prevQuestion,
   setAssessmentScore,
   setAssessmentStartTime,
+  setSavedAnswers,
   startAssessmentRequest,
   startAssessmentSuccess,
   stateAssessmentFailure,
@@ -24,6 +25,8 @@ const UserSkillAssessment = () => {
   const { userId, skill } = useParams();
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isTimeUp, setIsTimeUp] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showTimeWarning, setShowTimeWarning] = useState(false);
 
   const { assessment, startTime } = useSelector(
     (state: RootState) => state.skills
@@ -44,7 +47,7 @@ const UserSkillAssessment = () => {
       const calculateRemainingTime = () => {
         const now = Date.now();
         const elapsed = now - startTime!;
-        return Math.max(0, 900000 - elapsed);
+        return Math.max(0, 600000 - elapsed);
       };
 
       setTimeLeft(calculateRemainingTime());
@@ -52,6 +55,9 @@ const UserSkillAssessment = () => {
       const timer = setInterval(() => {
         setTimeLeft((prev) => {
           const newTime = prev - 1000;
+          if (newTime <= 300000) {
+            setShowTimeWarning(true);
+          }
           if (newTime <= 0) {
             clearInterval(timer);
             setIsTimeUp(true);
@@ -68,6 +74,7 @@ const UserSkillAssessment = () => {
   useEffect(() => {
     if (isTimeUp) {
       handleFinishAssessment();
+      navigate("/dashboard/skillsAssessment");
     }
   }, [isTimeUp]);
 
@@ -158,34 +165,61 @@ const UserSkillAssessment = () => {
   };
 
   const handleFinishAssessment = async () => {
-    if (isTimeUp && userAnswer && userId) {
-      try {
-        const answers = userAnswer.map((ua) => ua.answer);
-        const res = await finishAssessment(answers, userId);
+    if (!userId || !userAnswer) return;
 
-        if (res.error === "Assessment time expired") {
-          toast({
-            variant: "destructive",
-            description: "Time expired! Assessment submitted automatically.",
-          });
-        } else {
-          toast({
-            description: res.message,
-            className: "bg-green-600 text-white font-semibold",
-          });
-        }
+    try {
+      setIsSubmitting(true);
+      const answers = assessment.questions.map(
+        (q, index) =>
+          userAnswer.find((ua) => ua.questionIndex === index)?.answer || null
+      );
+
+      const filteredAnswers = answers.filter(
+        (answer): answer is string => answer !== null
+      );
+
+      const res = await finishAssessment(filteredAnswers, userId);
+
+      if (res.error === "Assessment time expired") {
+        toast({
+          variant: "destructive",
+          description: "Time expired! Assessment submitted automatically.",
+        });
+      } else {
         navigate("/dashboard/skillsAssessment");
-        console.log(res);
-        const score = res?.data.score;
-        dispatch(setAssessmentScore(score));
-      } catch (error: any) {
-        console.error(
-          "Failed to start assessment:",
-          error.response?.data || error.message
-        );
+        toast({
+          description: res.message,
+          className: "bg-green-600 text-white font-semibold",
+        });
       }
+      console.log(res);
+      const score = res?.data.score;
+      dispatch(setAssessmentScore(score));
+    } catch (error: any) {
+      console.error(
+        "Failed to start assessment:",
+        error.response?.data || error.message
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (assessment.userAnswer.length > 0) {
+      localStorage.setItem(
+        `assessment-${skill}-${userId}`,
+        JSON.stringify(assessment.userAnswer)
+      );
+    }
+  }, [assessment.userAnswer, skill, userId]);
+
+  useEffect(() => {
+    const savedAnswer = localStorage.getItem(`assessment-${skill}-${userId}`);
+    if (savedAnswer) {
+      dispatch(setSavedAnswers(JSON.parse(savedAnswer)));
+    }
+  }, [skill, userId, dispatch]);
 
   if (!currentQuestion) {
     return (
@@ -201,7 +235,9 @@ const UserSkillAssessment = () => {
           {skill} Assessment
         </h1>
         <div className="flex justify-end text-gray-500 mb-4">
-          <span>{formatTime(timeLeft)}</span>
+          <span className={showTimeWarning ? "text-red-500 animate-pulse" : ""}>
+            {formatTime(timeLeft)}
+          </span>
         </div>
 
         <h2 className="text-lg font-semibold mb-2">
@@ -228,7 +264,7 @@ const UserSkillAssessment = () => {
             >
               <Label className=" flex items-center cursor-pointer">
                 <input
-                  type="raido"
+                  type="raodio"
                   name="answer"
                   value={option}
                   checked={isOptionSelected(option)}
@@ -256,6 +292,7 @@ const UserSkillAssessment = () => {
                 : handleNext // Otherwise, go to the next question
             }
             className="px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800"
+            disabled={isSubmitting}
           >
             {assessment.currentQuestionIndex === assessment.questions.length - 1
               ? "Finish Assessment"

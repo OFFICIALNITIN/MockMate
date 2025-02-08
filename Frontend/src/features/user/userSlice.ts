@@ -29,7 +29,10 @@ const initialState: userState = {
   profileImage: null,
   roleName: null,
   skillCount: 0,
-  isProfileSetup: false,
+  isProfileSetup:
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("isProfileSetup") || "false")
+      : false,
   loading: false,
   error: false,
 };
@@ -88,6 +91,12 @@ const userSlice = createSlice({
       action: PayloadAction<{ isProfileSetup: boolean }>
     ) {
       state.isProfileSetup = action.payload.isProfileSetup;
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          "isProfileSetup",
+          JSON.stringify(action.payload.isProfileSetup)
+        );
+      }
     },
   },
 });

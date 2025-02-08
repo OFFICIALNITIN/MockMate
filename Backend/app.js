@@ -54,7 +54,7 @@ async function startServer() {
   app.use("/api/roles", roleRoutes);
   app.use("/api/assessments", assessmentRoutes);
   app.use("/api/upload", uploadRoute);
-  app.use("/api/roadmap", roadmapRoutes); 
+  app.use("/api/roadmap", roadmapRoutes);
 
   // Test Route
   app.get("/", (req, res) => {

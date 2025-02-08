@@ -1,29 +1,44 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authReducer from "./features/auth/authSlice";
 import roleReducer from "./features/role/roleSlice";
 import skillsReducer from "./features/skillsAssessment/skillSlice";
 import usersReducer from "./features/user/userSlice";
 import storage from "redux-persist/lib/storage";
-import { persistReducer, persistStore } from "redux-persist";
+import { persistReducer } from "redux-persist";
 import { useDispatch } from "react-redux";
+import { persistStore } from "redux-persist";
 
-const persistConfig = {
-  key: "auth",
+const rootPersistConfig = {
+  key: "root",
   storage,
+  whitelist: ["auth", "users"],
+  version: 1,
 };
 
-const persistedReducer = persistReducer(persistConfig, authReducer);
+const authPersistConfig = {
+  key: "auth",
+  storage,
+  whitelist: ["user", "token"],
+};
 
-export const store = configureStore({
-  reducer: {
-    auth: persistedReducer,
-    roles: roleReducer,
-    skills: skillsReducer,
-    users: usersReducer,
-  },
+const rootReducer = combineReducers({
+  auth: persistReducer(authPersistConfig, authReducer),
+  roles: roleReducer,
+  skills: skillsReducer,
+  users: usersReducer,
 });
 
-export const persistor = persistStore(store);
+const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: false,
+    }),
+});
+
+export const presistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

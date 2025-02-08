@@ -57,19 +57,56 @@ const startAssessment = async (req, res) => {
 };
 
 const submitAssessment = async (req, res) => {
-  const { userAnswer, userId } = req.body;
-
   if (!req.session.assessment) {
     return res.status(400).json({ error: "No active assessment" });
   }
 
-  const timeElapsed = Date.now() - req.session.assessment.startTime;
-  if (timeElapsed > 900000) {
-    req.session.destroy();
-    return res.status(400).json({ error: "Assessment time expired" });
+  const { userAnswer, userId } = req.body;
+  const { questions, skillName, startTime } = req.session.assessment;
+  const timeElapsed = Date.now() - startTime;
+  const isTimeExpired = timeElapsed > 600000; // 15 minutes;
+
+  // Auto Submission logic
+  if (isTimeExpired) {
+    try {
+      let totalScore = 0;
+      let maxScore = 0;
+
+      // use stored answers if available, otherwise empty answers
+      const answersToUse = userAnswer || Array(questions.length).fill(null);
+
+      questions.forEach((q, index) => {
+        const answer = answersToUse[index] || q.userAnswer;
+        let weight =
+          q.difficulty === "Easy" ? 1 : q.difficulty === "Medium" ? 2 : 3;
+        maxScore += weight;
+
+        if (q.correctOption === answer) {
+          totalScore += weight;
+        }
+      });
+
+      const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+      let level = calculateSkillLevel(percentage);
+
+      await updateUserSkill(userId, skillName, level, percentage);
+
+      res.status(200).json({
+        message: "Assessment auto-submitted due to time expiration",
+        score: percentage.toFixed(2),
+        skillLevel: `${skillName} - ${level}`,
+        timeExpired: true,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to auto-submit assessment" });
+    } finally {
+      req.session.destroy();
+    }
+    return;
   }
 
-  const { questions, skillName } = req.session.assessment;
+  //Regular submission logic
+
   let totalScore = 0;
   let maxScore = 0;
 
@@ -86,36 +123,10 @@ const submitAssessment = async (req, res) => {
   });
 
   const percentage = (totalScore / maxScore) * 100;
-  let level;
-
-  if (percentage >= 80) {
-    level = `Advanced`;
-  } else if (percentage >= 51) {
-    level = `Intermediate`;
-  } else {
-    level = `Beginner`;
-  }
+  let level = calculateSkillLevel(percentage);
 
   try {
-    const skill = await Skill.findOne({ skillName: skillName });
-
-    if (!skill) {
-      return res.status(404).json({ error: "Skill not found" });
-    }
-
-    await User.findByIdAndUpdate(
-      userId,
-      {
-        $set: {
-          "skills.$[elem].level": level,
-          "skills.$[elem].score": percentage.toFixed(2),
-        },
-      },
-      {
-        arrayFilters: [{ "elem.skill": skill._id }],
-        new: true,
-      }
-    );
+    await updateUserSkill(userId, skillName, level, percentage);
 
     res.status(200).json({
       message: "Assessment completed.",
@@ -124,10 +135,12 @@ const submitAssessment = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to update user skill level." });
+  } finally {
+    // Clear session after assessment
+    if (!isTimeExpired) {
+      req.session.destroy();
+    }
   }
-
-  // Clear session after assessment
-  req.session.destroy();
 };
 
 const checkStatus = (req, res) => {
@@ -140,6 +153,32 @@ const checkStatus = (req, res) => {
   } else {
     res.json({ active: false });
   }
+};
+
+// Helper functions
+const calculateSkillLevel = (percentage) => {
+  if (percentage >= 80) return "Advanced";
+  if (percentage >= 51) return "Intermediate";
+  return "Beginner";
+};
+
+const updateUserSkill = async (userId, skillName, level, percentage) => {
+  const skill = await Skill.findOne({ skillName });
+  if (!skill) throw new Error("Skill not found");
+
+  return User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        "skills.$[elem].level": level,
+        "skills.$[elem].score": percentage.toFixed(2),
+      },
+    },
+    {
+      arrayFilters: [{ "elem.skill": skill._id }],
+      new: true,
+    }
+  );
 };
 
 module.exports = {
