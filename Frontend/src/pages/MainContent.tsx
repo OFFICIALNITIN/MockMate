@@ -25,7 +25,7 @@ const MainContent = () => {
             {
               name: "Manage Profile & Skills",
               icon: User,
-              link: "",
+              link: "manageProfile",
             },
           ].map((card) => (
             <div

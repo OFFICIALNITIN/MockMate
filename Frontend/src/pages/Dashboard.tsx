@@ -8,6 +8,7 @@ import SkillSetup from "./SkillSetup";
 import SkillAssessment from "./SkillAssessment";
 import UserSkillAssessment from "@/components/SkillAssessmentPage/UserSkillAssessment";
 import DashboardPrivateRoute from "@/components/DashboardPrivateRoute";
+import ManageProfile from "./ManageProfile";
 
 const Dashboard = () => {
   return (
@@ -20,6 +21,14 @@ const Dashboard = () => {
             element={
               <DashboardPrivateRoute>
                 <MainContent />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="manageProfile"
+            element={
+              <DashboardPrivateRoute>
+                <ManageProfile />
               </DashboardPrivateRoute>
             }
           />

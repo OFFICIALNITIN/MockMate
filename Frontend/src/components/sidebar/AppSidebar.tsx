@@ -30,7 +30,9 @@ type OpenMenus = {
 const AppSidebar = () => {
   const [openMenus, setOpenMenus] = useState<OpenMenus>({});
   const { user } = useSelector((state: RootState) => state.auth);
-  const { roleName } = useSelector((state: RootState) => state.users);
+  const { roleName, profileImage } = useSelector(
+    (state: RootState) => state.users
+  );
   console.log(roleName);
 
   const dispatch = useDispatch();
@@ -56,7 +58,7 @@ const AppSidebar = () => {
         <div className="flex flex-col items-center py-8">
           <Avatar className="h-16 w-16">
             <AvatarImage
-              src={user?.image || "https://github.com/shadcn.png"}
+              src={profileImage || "https://github.com/shadcn.png"}
               alt="User Avatar"
             />
             <AvatarFallback>JD</AvatarFallback>

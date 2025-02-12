@@ -11,6 +11,7 @@ interface userState {
   branch: string | null;
   profileImage: string | null;
   roleName: string | null;
+  skills: string[];
   skillCount: number | null;
   isProfileSetup: boolean;
   loading: boolean;
@@ -28,6 +29,7 @@ const initialState: userState = {
   branch: null,
   profileImage: null,
   roleName: null,
+  skills: [],
   skillCount: 0,
   isProfileSetup:
     typeof window !== "undefined"
@@ -98,6 +100,45 @@ const userSlice = createSlice({
         );
       }
     },
+    updateUserProfileImage(
+      state,
+      action: PayloadAction<{
+        file: string;
+      }>
+    ) {
+      state.profileImage = action.payload.file;
+    },
+
+    updateUserSkills(state, action: PayloadAction<string[]>) {
+      state.skills = action.payload;
+      state.skillCount = action.payload.length;
+    },
+
+    removeSkill(state, action: PayloadAction<string>) {
+      state.skills = state.skills.filter((skill) => skill !== action.payload);
+      state.skillCount = state.skills.length;
+    },
+
+    updateUserProfile(
+      state,
+      action: PayloadAction<{
+        FullName: string;
+        Username: string;
+        College: string;
+        Year: string;
+        Branch: string;
+        ProfileImage: string;
+        skills: string[];
+      }>
+    ) {
+      state.name = action.payload.FullName;
+      state.username = action.payload.Username;
+      state.college = action.payload.College;
+      state.year = action.payload.Year;
+      state.branch = action.payload.Branch;
+      state.skills = action.payload.skills;
+      state.profileImage = action.payload.ProfileImage;
+    },
   },
 });
 
@@ -107,6 +148,10 @@ export const {
   updateUserFailure,
   updateUserRole,
   updateIsProfileSetup,
+  updateUserSkills,
+  updateUserProfileImage,
+  updateUserProfile,
+  removeSkill,
 } = userSlice.actions;
 
 export default userSlice.reducer;

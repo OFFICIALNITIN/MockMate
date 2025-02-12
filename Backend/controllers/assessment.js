@@ -32,15 +32,27 @@ const startAssessment = async (req, res) => {
       startTime: Date.now(),
     };
 
-    await User.findByIdAndUpdate(
-      userId,
-      {
-        $addToSet: {
-          skills: { skill: skill._id },
-        },
-      },
-      { new: true }
+    const existingUser = await User.findById(userId);
+    const skillExists = existingUser.skills.some(
+      (s) => s.skill.toString() === skill._id.toString()
     );
+
+    if (!skillExists) {
+      await User.findByIdAndUpdate(
+        userId,
+        {
+          $push: {
+            skills: {
+              skill: skill._id.toString(),
+              level: "Beginner",
+              progress: 0,
+              score: 0,
+            },
+          },
+        },
+        { new: true }
+      );
+    }
 
     res.status(201).json({
       message: "Assessment started",
@@ -163,22 +175,47 @@ const calculateSkillLevel = (percentage) => {
 };
 
 const updateUserSkill = async (userId, skillName, level, percentage) => {
-  const skill = await Skill.findOne({ skillName });
-  if (!skill) throw new Error("Skill not found");
+  const user = await User.findById(userId);
+  if (!user) return res.status(404).json({ error: "User not found!" });
 
-  return User.findByIdAndUpdate(
-    userId,
-    {
-      $set: {
-        "skills.$[elem].level": level,
-        "skills.$[elem].score": percentage.toFixed(2),
-      },
-    },
-    {
-      arrayFilters: [{ "elem.skill": skill._id }],
-      new: true,
-    }
+  const skill = await Skill.findOne({ skillName });
+  if (!skill) return res.status(404).json({ error: "Skill not found!" });
+
+  const existingSkill = user.skills.find(
+    (s) => s.skill.toString() === skill._id.toString()
   );
+
+  if (!existingSkill) {
+    return await User.findByIdAndUpdate(
+      userId,
+      {
+        $push: {
+          skills: {
+            skillId: skill._id.toString(),
+            skillName: skill.skillName,
+            level,
+            progress: 0,
+            score: percentage.toFixed(2),
+          },
+        },
+      },
+      { new: true }
+    );
+  } else {
+    return User.findByIdAndUpdate(
+      userId,
+      {
+        $set: {
+          "skills.$[elem].level": level,
+          "skills.$[elem].score": percentage.toFixed(2),
+        },
+      },
+      {
+        arrayFilters: [{ "elem.skill": skill._id }],
+        new: true,
+      }
+    );
+  }
 };
 
 module.exports = {
