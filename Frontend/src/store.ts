@@ -3,6 +3,7 @@ import authReducer from "./features/auth/authSlice";
 import roleReducer from "./features/role/roleSlice";
 import skillsReducer from "./features/skillsAssessment/skillSlice";
 import usersReducer from "./features/user/userSlice";
+import roadmapReducer from "./features/roadmap/roadmapSlice";
 import storage from "redux-persist/lib/storage";
 import { persistReducer } from "redux-persist";
 import { useDispatch } from "react-redux";
@@ -26,6 +27,7 @@ const rootReducer = combineReducers({
   roles: roleReducer,
   skills: skillsReducer,
   users: usersReducer,
+  roadmap: roadmapReducer,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);

@@ -11,6 +11,7 @@ interface userState {
   branch: string | null;
   profileImage: string | null;
   roleName: string | null;
+  roleId: string | null;
   skills: string[];
   skillCount: number | null;
   isProfileSetup: boolean;
@@ -29,6 +30,7 @@ const initialState: userState = {
   branch: null,
   profileImage: null,
   roleName: null,
+  roleId: null,
   skills: [],
   skillCount: 0,
   isProfileSetup:
@@ -76,7 +78,6 @@ const userSlice = createSlice({
     updateUserFailure(state) {
       state.loading = false;
       state.error = true;
-      state.isProfileSetup = false;
     },
 
     updateUserRole(
@@ -129,6 +130,7 @@ const userSlice = createSlice({
         Branch: string;
         ProfileImage: string;
         skills: string[];
+        roleId: string;
       }>
     ) {
       state.name = action.payload.FullName;
@@ -138,6 +140,7 @@ const userSlice = createSlice({
       state.branch = action.payload.Branch;
       state.skills = action.payload.skills;
       state.profileImage = action.payload.ProfileImage;
+      state.roleId = action.payload.roleId;
     },
   },
 });

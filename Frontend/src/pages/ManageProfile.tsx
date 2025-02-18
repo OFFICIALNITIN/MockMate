@@ -37,6 +37,7 @@ import {
   updateUserProfileImage,
   updateUserRequest,
   updateUserRole,
+  updateUserSkills,
 } from "@/features/user/userSlice";
 
 import { useNavigate } from "react-router-dom";
@@ -110,6 +111,7 @@ const ManageProfile = () => {
       try {
         const res = await getUserSkills(userId);
         setUserSkills(res.skills);
+        dispatch(updateUserSkills(res.skills));
         console.log(res);
       } catch (error) {
         console.log(error);
@@ -163,8 +165,7 @@ const ManageProfile = () => {
         role
       );
       console.log(res);
-      // const { username, name, college, year, branch, role, skills, profileImage } =
-      //   res.updatesUser;
+      const roleId = res.updatedUser.role;
 
       if (profileImage) {
         handleUploadImage(profileImage);
@@ -183,6 +184,7 @@ const ManageProfile = () => {
           Branch: branch,
           skills: Skills,
           ProfileImage: profileImage,
+          roleId: roleId,
         })
       );
       if (selectedRole?.roleName) {

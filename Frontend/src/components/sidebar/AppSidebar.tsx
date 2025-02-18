@@ -70,7 +70,7 @@ const AppSidebar = () => {
         <SidebarMenu>
           {[
             { name: "Dashboard", icon: Home, link: "/dashboard/" },
-            { name: "Roadmap Progress", icon: Map },
+            { name: "Roadmap Progress", icon: Map, link: "/dashboard/roadmap" },
             {
               name: "Mock Interviews",
               icon: Video,
@@ -78,8 +78,16 @@ const AppSidebar = () => {
               menuKey: "mockInterview",
             },
             { name: "Feedback & Analytics", icon: BarChart2 },
-            { name: "Manage profile", icon: User },
-            { name: "Skill assessment", icon: Clipboard },
+            {
+              name: "Manage profile",
+              icon: User,
+              link: "/dashboard/manageProfile",
+            },
+            {
+              name: "Skill assessment",
+              icon: Clipboard,
+              link: "/dashboard/skillAssessmentPage",
+            },
             { name: "Logout", icon: LogOut, action: handleLogout },
           ].map((item) => (
             <SidebarMenuItem key={item.name}>
