@@ -125,6 +125,13 @@ const skillsSlice = createSlice({
       state.startTime = action.payload.startTime;
     },
 
+    setSavedAnswers(
+      state,
+      action: PayloadAction<{ questionIndex: number; answer: string }[]>
+    ) {
+      state.assessment.userAnswer = action.payload;
+    },
+
     nextQuestion(state) {
       if (
         state.assessment.currentQuestionIndex <
@@ -156,6 +163,7 @@ export const {
   nextQuestion,
   prevQuestion,
   setAssessmentStartTime,
+  setSavedAnswers,
 } = skillsSlice.actions;
 
 export default skillsSlice.reducer;

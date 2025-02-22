@@ -81,8 +81,9 @@ const userSchema = new mongoose.Schema(
   { timestamps: true } // Automatically adds createdAt and updatedAt fields
 );
 
-userSchema.virtual("calculatedSkillCount").get(function () {
-  return this.skills.length;
+userSchema.pre("save", function (next) {
+  this.skillCount = this.skills.lengthl;
+  next();
 });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

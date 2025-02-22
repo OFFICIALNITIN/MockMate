@@ -53,7 +53,7 @@ const SetupProfile = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const roles = useSelector((state: RootState) => state.roles.roles);
   const { currentStep } = useSelector((state: RootState) => state.skills);
-  const { selectedRoleName } = useSelector((state: RootState) => state.roles);
+
   const { loading } = useSelector((state: RootState) => state.users);
 
   const form = useForm<ProfileFormValues>({
@@ -93,11 +93,20 @@ const SetupProfile = () => {
 
     const { gender, college, year, branch, role } = data;
 
+    const selectedRole = roles.find((r) => r._id === role);
+    if (!selectRole) {
+      toast({
+        variant: "destructive",
+        description: "Please select a valid role",
+      });
+      return;
+    }
+
     dispatch(updateUserRequest());
     try {
       const res = await UpdateUserData(userId, gender, college, year, branch);
       const { isProfileSetup } = res.updatedUser;
-      console.log(res);
+      console.log(role);
       toast({
         description: "Profile updated successfully!",
         className: "bg-green-600 text-white font-semibold",
@@ -116,13 +125,14 @@ const SetupProfile = () => {
           isProfileSetup,
         })
       );
-      if (selectedRoleName) {
-        dispatch(updateUserRole({ roleName: selectedRoleName }));
+      if (selectedRole?.roleName) {
+        dispatch(updateUserRole({ roleName: selectedRole.roleName })); // Only dispatch if roleName is defined
+        dispatch(nextStep());
+        navigate("/dashboard/setup-skills");
       } else {
-        console.error("Selected role name is null");
+        console.error("Selected role name is undefined");
+        // Optionally handle the case where roleName is undefined
       }
-      dispatch(nextStep());
-      navigate("/dashboard/setup-skills");
     } catch (error) {
       console.log(error);
       dispatch(updateUserFailure());

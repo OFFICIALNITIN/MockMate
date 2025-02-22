@@ -30,7 +30,9 @@ type OpenMenus = {
 const AppSidebar = () => {
   const [openMenus, setOpenMenus] = useState<OpenMenus>({});
   const { user } = useSelector((state: RootState) => state.auth);
-  const { roleName } = useSelector((state: RootState) => state.users);
+  const { roleName, profileImage } = useSelector(
+    (state: RootState) => state.users
+  );
   console.log(roleName);
 
   const dispatch = useDispatch();
@@ -56,7 +58,7 @@ const AppSidebar = () => {
         <div className="flex flex-col items-center py-8">
           <Avatar className="h-16 w-16">
             <AvatarImage
-              src={user?.image || "https://github.com/shadcn.png"}
+              src={profileImage || "https://github.com/shadcn.png"}
               alt="User Avatar"
             />
             <AvatarFallback>JD</AvatarFallback>
@@ -68,7 +70,7 @@ const AppSidebar = () => {
         <SidebarMenu>
           {[
             { name: "Dashboard", icon: Home, link: "/dashboard/" },
-            { name: "Roadmap Progress", icon: Map },
+            { name: "Roadmap Progress", icon: Map, link: "/dashboard/roadmap" },
             {
               name: "Mock Interviews",
               icon: Video,
@@ -76,8 +78,16 @@ const AppSidebar = () => {
               menuKey: "mockInterview",
             },
             { name: "Feedback & Analytics", icon: BarChart2 },
-            { name: "Manage profile", icon: User },
-            { name: "Skill assessment", icon: Clipboard },
+            {
+              name: "Manage profile",
+              icon: User,
+              link: "/dashboard/manageProfile",
+            },
+            {
+              name: "Skill assessment",
+              icon: Clipboard,
+              link: "/dashboard/skillAssessmentPage",
+            },
             { name: "Logout", icon: LogOut, action: handleLogout },
           ].map((item) => (
             <SidebarMenuItem key={item.name}>

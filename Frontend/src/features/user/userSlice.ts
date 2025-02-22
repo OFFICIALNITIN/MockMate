@@ -11,6 +11,8 @@ interface userState {
   branch: string | null;
   profileImage: string | null;
   roleName: string | null;
+  roleId: string | null;
+  skills: string[];
   skillCount: number | null;
   isProfileSetup: boolean;
   loading: boolean;
@@ -28,8 +30,13 @@ const initialState: userState = {
   branch: null,
   profileImage: null,
   roleName: null,
+  roleId: null,
+  skills: [],
   skillCount: 0,
-  isProfileSetup: false,
+  isProfileSetup:
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("isProfileSetup") || "false")
+      : false,
   loading: false,
   error: false,
 };
@@ -71,7 +78,6 @@ const userSlice = createSlice({
     updateUserFailure(state) {
       state.loading = false;
       state.error = true;
-      state.isProfileSetup = false;
     },
 
     updateUserRole(
@@ -88,6 +94,53 @@ const userSlice = createSlice({
       action: PayloadAction<{ isProfileSetup: boolean }>
     ) {
       state.isProfileSetup = action.payload.isProfileSetup;
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          "isProfileSetup",
+          JSON.stringify(action.payload.isProfileSetup)
+        );
+      }
+    },
+    updateUserProfileImage(
+      state,
+      action: PayloadAction<{
+        file: string;
+      }>
+    ) {
+      state.profileImage = action.payload.file;
+    },
+
+    updateUserSkills(state, action: PayloadAction<string[]>) {
+      state.skills = action.payload;
+      state.skillCount = action.payload.length;
+    },
+
+    removeSkill(state, action: PayloadAction<string>) {
+      state.skills = state.skills.filter((skill) => skill !== action.payload);
+      state.skillCount = state.skills.length;
+    },
+
+    updateUserProfile(
+      state,
+      action: PayloadAction<{
+        FullName: string;
+        Username: string;
+        College: string;
+        Year: string;
+        Branch: string;
+        ProfileImage: string;
+        skills: string[];
+        roleId: string;
+      }>
+    ) {
+      state.name = action.payload.FullName;
+      state.username = action.payload.Username;
+      state.college = action.payload.College;
+      state.year = action.payload.Year;
+      state.branch = action.payload.Branch;
+      state.skills = action.payload.skills;
+      state.profileImage = action.payload.ProfileImage;
+      state.roleId = action.payload.roleId;
     },
   },
 });
@@ -98,6 +151,10 @@ export const {
   updateUserFailure,
   updateUserRole,
   updateIsProfileSetup,
+  updateUserSkills,
+  updateUserProfileImage,
+  updateUserProfile,
+  removeSkill,
 } = userSlice.actions;
 
 export default userSlice.reducer;

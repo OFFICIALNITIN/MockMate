@@ -102,7 +102,7 @@ const signinUser = async (req, res) => {
 };
 
 const updateUser = async (req, res) => {
-  const { userId, gender, college, year, branch } = req.body;
+  const { userId, gender, college, year, branch, fullName } = req.body;
   try {
     const user = await User.findById(userId);
 

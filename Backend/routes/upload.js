@@ -6,7 +6,7 @@ const streamifier = require("streamifier");
 
 const router = express.Router();
 
-router.post("/:userId", upload.single("image"), async (req, res) => {
+router.post("/:userId", upload.single("file"), async (req, res) => {
   try {
     const userId = req.params.userId;
     console.log(userId);

@@ -6,6 +6,7 @@ import {
   removeSelectedSkill,
 } from "@/features/role/roleSlice";
 import { nextStep, previousStep } from "@/features/skillsAssessment/skillSlice";
+import { updateUserSkills } from "@/features/user/userSlice";
 import { RootState } from "@/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -52,6 +53,7 @@ const SkillSetup = () => {
 
   const handleOnClickNext = () => {
     dispatch(nextStep());
+    dispatch(updateUserSkills(selectedSkills));
     navigate("/dashboard/skillsAssessment");
   };
 
