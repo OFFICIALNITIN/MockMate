@@ -1,5 +1,4 @@
-const generateQuestions = require("../services/aiservices");
-const User = require("../models/User");
+const generateQuestions = require("../services/aiservices"); ("../models/User");
 const Skill = require("../models/Skills");
 
 const startAssessment = async (req, res) => {
