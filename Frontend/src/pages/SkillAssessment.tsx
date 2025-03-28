@@ -30,9 +30,10 @@ const SkillAssessment = () => {
 
   const handleOnStartAssessment = (skill: string) => {
     if (selectedRoleId && selectedSkills) {
+      const verified = false;
       dispatch(setRole(selectedRoleId));
       dispatch(setSkills(selectedSkills));
-      navigate(`/dashboard/assessment/${userId}/${skill}`);
+      navigate(`/dashboard/assessment/${userId}/${skill}/${verified}`);
     } else {
       console.error("Role and Skills not found!");
     }

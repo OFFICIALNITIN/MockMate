@@ -22,7 +22,7 @@ import { Label } from "../ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 const UserSkillAssessment = () => {
-  const { userId, skill } = useParams();
+  const { userId, skill, verified } = useParams();
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,9 +74,13 @@ const UserSkillAssessment = () => {
   useEffect(() => {
     if (isTimeUp) {
       handleFinishAssessment();
-      navigate("/dashboard/skillsAssessment");
+      if (verified) {
+        navigate("/dashboard");
+      } else {
+        navigate("/dashboard/skillsAssessment");
+      }
     }
-  }, [isTimeUp]);
+  }, [isTimeUp, verified]);
 
   useEffect(() => {
     if (skill && userId) {
@@ -186,7 +190,11 @@ const UserSkillAssessment = () => {
           description: "Time expired! Assessment submitted automatically.",
         });
       } else {
-        navigate("/dashboard/skillsAssessment");
+        if (verified) {
+          navigate("/dashboard");
+        } else {
+          navigate("/dashboard/skillsAssessment");
+        }
         toast({
           description: res.message,
           className: "bg-green-600 text-white font-semibold",

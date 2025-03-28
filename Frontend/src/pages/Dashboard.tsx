@@ -54,7 +54,7 @@ const Dashboard = () => {
           <Route path="setup-skills" element={<SkillSetup />} />
           <Route path="skillsAssessment" element={<SkillAssessment />} />
           <Route
-            path="assessment/:userId/:skill"
+            path="assessment/:userId/:skill/:verified"
             element={<UserSkillAssessment />}
           />
         </Routes>
