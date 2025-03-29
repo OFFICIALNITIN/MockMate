@@ -2,7 +2,8 @@ const express = require("express");
 const router = express.Router();
 const {
   generateQuestions,
-  evaluateAnswer
+  evaluateAnswer,
+  findPeer
 } = require("../controllers/interview");
 //const auth = require("../middleware/auth");
 
