@@ -12,4 +12,6 @@ router.post("/generate-questions",  generateQuestions);
 // Evaluate user's answer
 router.post("/evaluate-answer",  evaluateAnswer);
 
+// Match peer for interview practice
+router.post("/find-peer", findPeer);
 module.exports = router;
