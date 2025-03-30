@@ -5,83 +5,108 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const generateInterviewQuestions = async (skillName, skillScore, interviewType) => {
   try {
-    // Determine question mix based on skill score
-    let questionMix = "";
-    if (skillScore >= 70) {
-      questionMix = "5 advanced, 3 intermediate, 1 basic question";
-    } else if (skillScore >= 40) {
-      questionMix = "3 advanced, 5 intermediate, 1 basic question";
-    } else {
-      questionMix = "1 advanced, 3 intermediate, 5 basic questions";
-    }
-
     const prompt = `
-      Generate technical interview questions for ${interviewType} interview.
+      Generate 5 technical interview questions for ${interviewType} interview.
       Skill: ${skillName}
       User Skill Level: ${skillScore}/100
-      Question Mix: ${questionMix}
 
-      For each question provide:
-      - Question text
-      - 4 answer options (for MCQ)
-      - Correct answer
-      - Difficulty level (Easy/Medium/Hard)
-      - Key concept being tested
+      For each question provide STRICTLY in this JSON format:
+      {
+        "question": "Question text?",
+        "options": ["Option1", "Option2", "Option3", "Option4"],
+        "correctAnswer": "Exact correct option text",
+        "difficulty": "Easy/Medium/Hard",
+        "concept": "Specific concept tested"
+      }
 
-      Format as JSON array:
-      [{
-        "question": "...",
-        "options": ["...", "...", "...", "..."],
-        "correctAnswer": "...",
-        "difficulty": "...",
-        "concept": "..."
-      }]
+      Return ONLY a valid JSON array of these objects with no additional text or markdown.
+      Example:
+      [
+        {
+          "question": "What is closure in JavaScript?",
+          "options": [
+            "A function plus its lexical environment",
+            "A way to hide variables",
+            "A type of loop",
+            "An ES6 feature"
+          ],
+          "correctAnswer": "A function plus its lexical environment",
+          "difficulty": "Medium",
+          "concept": "Closures"
+        }
+      ]
     `;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-1.5-flash",
+      generationConfig: {
+        responseMimeType: "application/json"
+      }
+    });
+
     const result = await model.generateContent(prompt);
     const response = await result.response;
     
-    // Parse and validate response
-    const questions = JSON.parse(response.text());
+    // Clean the response and parse
+    const responseText = response.text().trim();
+    const jsonStart = responseText.indexOf('[');
+    const jsonEnd = responseText.lastIndexOf(']') + 1;
+    const jsonString = responseText.slice(jsonStart, jsonEnd);
+
+    const questions = JSON.parse(jsonString);
+    
     if (!Array.isArray(questions)) {
-      throw new Error("Invalid question format received from AI");
+      throw new Error("AI did not return valid question array");
     }
 
     return questions;
   } catch (error) {
     console.error("AI Interview Service Error:", error);
-    throw new Error("Failed to generate interview questions");
+    throw new Error(`Question generation failed: ${error.message}`);
   }
 };
 
 const evaluateInterviewAnswer = async (question, userAnswer, skillName, skillScore) => {
   try {
     const prompt = `
-      Evaluate this interview answer considering:
-      - Skill: ${skillName}
-      - User's skill level: ${skillScore}/100
-      - Question: ${question.question}
-      - Correct answer: ${question.correctAnswer}
-      - User's answer: ${userAnswer}
-
-      Provide detailed feedback in this JSON format:
+      Evaluate this interview answer strictly in JSON format:
       {
-        "score": 0-100,
-        "accuracy": "text evaluation",
-        "improvementTips": ["tip1", "tip2", "tip3"],
-        "suggestedResources": ["resource1", "resource2"]
+        "skill": "${skillName}",
+        "userSkillLevel": ${skillScore},
+        "question": "${question.question}",
+        "correctAnswer": "${question.correctAnswer}",
+        "userAnswer": "${userAnswer}",
+        "evaluation": {
+          "score": 0-100,
+          "accuracy": "Brief assessment",
+          "improvementTips": ["tip1", "tip2"],
+          "suggestedResources": ["resource1"]
+        }
       }
+
+      Return ONLY this JSON object with no additional text or markdown.
     `;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-1.5-flash",
+      generationConfig: {
+        responseMimeType: "application/json"
+      }
+    });
+
     const result = await model.generateContent(prompt);
     const response = await result.response;
     
-    return JSON.parse(response.text());
+    // Clean and parse response
+    const responseText = response.text().trim();
+    const jsonStart = responseText.indexOf('{');
+    const jsonEnd = responseText.lastIndexOf('}') + 1;
+    const jsonString = responseText.slice(jsonStart, jsonEnd);
+
+    return JSON.parse(jsonString).evaluation;
   } catch (error) {
     console.error("AI Evaluation Error:", error);
-    throw new Error("Failed to evaluate answer");
+    throw new Error(`Evaluation failed: ${error.message}`);
   }
 };
 
