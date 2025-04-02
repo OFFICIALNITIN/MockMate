@@ -74,7 +74,11 @@ const AppSidebar = () => {
             {
               name: "Mock Interviews",
               icon: Video,
-              submenu: ["AI-Based", "Peer-to-Peer", "With Friends"],
+              submenu: [
+                { name: "AI-Based", link: "/dashboard/ai-setup" },
+                { name: "Peer-to-Peer", link: "" },
+                { name: "With Friends", link: "" },
+              ],
               menuKey: "mockInterview",
             },
             { name: "Feedback & Analytics", icon: BarChart2 },
@@ -125,15 +129,15 @@ const AppSidebar = () => {
               {item.submenu && openMenus[item.menuKey] && (
                 <ul className="ml-6 mt-2 space-y-1">
                   {item.submenu.map((subItem) => (
-                    <li key={subItem}>
+                    <li key={subItem.name}>
                       <a
-                        href="#"
+                        href={subItem.link}
                         onClick={() => {
                           closeAllMenu();
                         }}
                         className="block font-semibold p-2 text-sm rounded hover:bg-blue-400 transition-colors duration-200"
                       >
-                        {subItem}
+                        {subItem.name}
                       </a>
                     </li>
                   ))}

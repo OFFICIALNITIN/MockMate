@@ -1,8 +1,7 @@
 import AppSidebar from "@/components/sidebar/AppSidebar";
-
 import MainContent from "./MainContent";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import SetupProfile from "./SetupProfile";
 import SkillSetup from "./SkillSetup";
 import SkillAssessment from "./SkillAssessment";
@@ -11,12 +10,16 @@ import DashboardPrivateRoute from "@/components/DashboardPrivateRoute";
 import ManageProfile from "./ManageProfile";
 import SkillAssessmentPage from "./SkillAssessmenPaget";
 import RoadmapPage from "./RoadmapPage";
+import AISetup from "./aiInterview/AISetup";
+import AIinterview from "./aiInterview/AIinterview";
 
 const Dashboard = () => {
+  const location = useLocation();
+  const isAIInterviewPage = location.pathname === "/dashboard/ai-interview";
   return (
     <div className="flex h-screen bg-gray-100">
       <SidebarProvider>
-        <AppSidebar />
+        {!isAIInterviewPage && <AppSidebar />}
         <Routes>
           <Route
             path="/"
@@ -47,6 +50,22 @@ const Dashboard = () => {
             element={
               <DashboardPrivateRoute>
                 <RoadmapPage />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="ai-setup"
+            element={
+              <DashboardPrivateRoute>
+                <AISetup />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="ai-interview"
+            element={
+              <DashboardPrivateRoute>
+                <AIinterview />
               </DashboardPrivateRoute>
             }
           />
