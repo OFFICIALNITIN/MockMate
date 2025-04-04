@@ -12,10 +12,13 @@ import SkillAssessmentPage from "./SkillAssessmenPaget";
 import RoadmapPage from "./RoadmapPage";
 import AISetup from "./aiInterview/AISetup";
 import AIinterview from "./aiInterview/AIinterview";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 const Dashboard = () => {
   const location = useLocation();
-  const isAIInterviewPage = location.pathname === "/dashboard/ai-interview";
+  const { roomId } = useSelector((state: RootState) => state.interview);
+  const isAIInterviewPage = location.pathname === `/dashboard/ai-interview`;
   return (
     <div className="flex h-screen bg-gray-100">
       <SidebarProvider>

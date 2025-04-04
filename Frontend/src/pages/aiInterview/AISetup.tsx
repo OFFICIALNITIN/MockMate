@@ -1,6 +1,26 @@
-import { Link } from "react-router-dom";
+import { createMeeting, fetchToken } from "@/features/interview/interviewSlice";
+import { RootState, AppDispatch } from "@/store";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 
 const AISetup = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const { roomId, token, isLoading } = useSelector(
+    (state: RootState) => state.interview
+  );
+
+  console.log(roomId);
+
+  const handleStartInterview = async () => {
+    const action = await dispatch(fetchToken(`room-${Date.now()}`));
+    console.log(action);
+    if (fetchToken.fulfilled.match(action)) {
+      navigate(`/dashboard/ai-interview`);
+    }
+  };
+
   return (
     <div className="max-w-6xl w-full mx-auto p-6">
       <Link
@@ -14,7 +34,7 @@ const AISetup = () => {
       <div className="mb-10">
         <h2 className="text-xl font-semibold mb-4">How it works</h2>
         <p className="text-gray-600">
-          In this AI interview, you’ll see yourself on video while the AI asks
+          In this AI interview, you'll see yourself on video while the AI asks
           you questions. You can respond using your voice or by typing. The AI
           will adapt questions based on your responses.
         </p>
@@ -30,12 +50,12 @@ const AISetup = () => {
         </ul>
       </div>
 
-      <Link
-        to="/dashboard/ai-interview"
+      <button
+        onClick={handleStartInterview}
         className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
       >
         Start AI Interview
-      </Link>
+      </button>
     </div>
   );
 };
