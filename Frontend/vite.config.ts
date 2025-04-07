@@ -10,8 +10,14 @@ export default defineConfig({
         target: "http://localhost:5000",
         changeOrigin: true,
       },
+      // "/peerjs": {
+      //   target: "http://localhost:5000",
+      //   changeOrigin: true,
+      //   ws: true,
+      // },
     },
   },
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -77,7 +77,10 @@ const AppSidebar = () => {
               submenu: [
                 { name: "AI-Based", link: "/dashboard/ai-setup" },
                 { name: "Peer-to-Peer", link: "" },
-                { name: "With Friends", link: "" },
+                {
+                  name: "With Friends",
+                  link: "/dashboard/setup-friendInterview",
+                },
               ],
               menuKey: "mockInterview",
             },

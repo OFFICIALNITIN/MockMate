@@ -14,10 +14,18 @@ const meetingRoutes = require("./routes/meetingRoute.js");
 const { RedisStore } = require("connect-redis");
 const session = require("express-session");
 const { createClient } = require("redis");
+const { ExpressPeerServer } = require("peer");
+const cors = require("cors");
 
 dotenv.config();
 
 const app = express();
+const server = require("http").createServer(app);
+
+const peerServer = ExpressPeerServer(server, {
+  debug: true,
+  path: "/",
+});
 
 //Initialize client
 const client = createClient({
@@ -51,9 +59,16 @@ async function startServer() {
   );
 
   // Middleware
+  app.use(
+    cors({
+      origin: "http://localhost:5173",
+      credentials: true,
+    })
+  );
   app.use(express.json());
 
   // Routes
+  app.use("/peerjs", peerServer);
   app.use("/api/auth", authRoutes); // Authentication Routes
   app.use("/api/roles", roleRoutes);
   app.use("/api/assessments", assessmentRoutes);
@@ -77,7 +92,7 @@ async function startServer() {
 
   // Start Server
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 }
 
 startServer();

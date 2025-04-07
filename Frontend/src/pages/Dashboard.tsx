@@ -14,13 +14,18 @@ import AISetup from "./aiInterview/AISetup";
 import AIinterview from "./aiInterview/AIinterview";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import SetupFriendInterview from "./friendInterviewSession/SetupFriendInterview";
+import WaitingRoom from "./friendInterviewSession/WaitingRoom";
+import Interview from "./friendInterviewSession/Interview";
 
 const Dashboard = () => {
   const location = useLocation();
   const { roomId } = useSelector((state: RootState) => state.interview);
   const isAIInterviewPage = location.pathname === `/dashboard/ai-interview`;
+  const isInterviewPage = location.pathname === `/dashboard/interview`;
+
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen overflow-auto bg-gray-100">
       <SidebarProvider>
         {!isAIInterviewPage && <AppSidebar />}
         <Routes>
@@ -69,6 +74,30 @@ const Dashboard = () => {
             element={
               <DashboardPrivateRoute>
                 <AIinterview />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="setup-friendInterview"
+            element={
+              <DashboardPrivateRoute>
+                <SetupFriendInterview />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="waiting-room"
+            element={
+              <DashboardPrivateRoute>
+                <WaitingRoom />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="interview/:sessionId"
+            element={
+              <DashboardPrivateRoute>
+                <Interview />
               </DashboardPrivateRoute>
             }
           />

@@ -25,6 +25,7 @@ export const finishAssessment = async (
       userAnswer,
       userId,
     });
+    console.log(response);
     return response.data;
   } catch (error: any) {
     console.error(

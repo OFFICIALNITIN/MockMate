@@ -145,7 +145,7 @@ const SetupProfile = () => {
 
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
-      {loading ? (
+      {false ? (
         <div className="flex items-center justify-center h-screen">
           <l-bouncy size="60" speed="1.5" color="blue"></l-bouncy>
         </div>
