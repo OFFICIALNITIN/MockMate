@@ -8,14 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Check,
-  Copy,
-  CornerRightUp,
-  UserCircle,
-  UserCircle2Icon,
-} from "lucide-react";
+import { RootState } from "@/store";
+import { Check, Copy, UserCircle, UserCircle2Icon } from "lucide-react";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
@@ -24,12 +20,12 @@ const SetupFriendInterview = () => {
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [friendLink, setFriendLink] = useState("");
+  const { username } = useSelector((state: RootState) => state.users);
   const navigate = useNavigate();
 
   const handleGenerateLink = () => {
     const sessionId = uuidv4();
-    const peerId = uuidv4();
-    const link = `${window.location.origin}/dashboard/interview?sessionId=${sessionId}&peerId=${peerId}&role=interviewer`;
+    const link = `${window.location.origin}/dashboard/interview?sessionId=${sessionId}&role=interviewee`;
     setInviteLink(link);
   };
 
@@ -48,27 +44,32 @@ const SetupFriendInterview = () => {
       // extract sessionId and peerId from pasted link
       const url = new URL(friendLink);
       const sessionId = url.searchParams.get("sessionId");
-      const interviewerPeerId = url.searchParams.get("peerId");
 
-      if (!sessionId || !interviewerPeerId) {
+      console.log(username);
+
+      if (!sessionId) {
         return alert("Invalid invite link!");
       }
 
       navigate(
-        `/dashboard/waiting-room?sessionId=${sessionId}&peerId=${interviewerPeerId}&role=interviewee`
+        `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewee&participantName=${encodeURIComponent(
+          username
+        )}`
       );
     } else {
       // interviewer: already generated sessionId and peerId
-      if (!inviteLink) {
+      console.log(username);
+      if (!inviteLink || !username) {
         return alert("Please generate an invite link!");
       }
 
       const url = new URL(inviteLink);
       const sessionId = url.searchParams.get("sessionId"); // gets the ID after /interview/
-      const myPeerId = url.searchParams.get("peerId");
 
       navigate(
-        `/dashboard/waiting-room?sessionId=${sessionId}&peerId=${myPeerId}&role=interviewer`
+        `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewer&participantName=${encodeURIComponent(
+          username
+        )}`
       );
     }
   };

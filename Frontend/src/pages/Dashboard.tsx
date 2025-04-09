@@ -94,7 +94,7 @@ const Dashboard = () => {
             }
           />
           <Route
-            path="interview/:sessionId"
+            path="interview"
             element={
               <DashboardPrivateRoute>
                 <Interview />

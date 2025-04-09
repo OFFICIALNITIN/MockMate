@@ -1,68 +1,102 @@
-// WaitingRoom.tsx
 import { Button } from "@/components/ui/button";
+import axios from "axios";
+import {
+  createLocalTracks,
+  RemoteParticipant,
+  Room,
+  RoomEvent,
+  Track,
+  LocalTrack,
+} from "livekit-client";
+
 import { UserCircle2 } from "lucide-react";
-import Peer from "peerjs";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 const WaitingRoom = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const sessionId = searchParams.get("sessionId");
-  const peerId = searchParams.get("peerId");
+  const participantName = searchParams.get("participantName");
   const role = searchParams.get("role");
+  const room = useRef<Room | null>(null);
 
-  const [peer, setPeer] = useState<Peer | null>(null);
-  const [isFriendJoined, setIsFriendJoined] = useState(false);
-  const [connectionEstablished, setConnectionEstablished] = useState(false);
+  const [friendJoined, setFriendJoined] = useState(false);
+
+  const myVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const localTracks = useRef<LocalTrack[]>([]);
 
   useEffect(() => {
-    if (!sessionId || !peerId) {
-      navigate("/dashboard/setup-friendInterview");
-      return;
-    }
-
-    const newPeer = new Peer(role === "interviewer" ? peerId : "", {
-      host: "localhost",
-      port: 5000,
-      path: "/peerjs",
-      secure: false,
-      config: {
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-      },
-    });
-    setPeer(newPeer);
-
-    newPeer.on("open", (id) => {
-      console.log("PeerJs started on:", id);
-
-      if (role === "interviewee") {
-        const conn = newPeer.connect(peerId!);
-        conn.on("open", () => {
-          console.log("Connected to interviewer");
-          setIsFriendJoined(true);
-          setConnectionEstablished(true);
-        });
-
-        conn.on("error", (err) => {
-          console.error("Connection error:", err);
-        });
+    const startLiveKit = async () => {
+      if (!sessionId || !role || !participantName) {
+        navigate("/dashboard/setup-friendInterview");
+        return;
       }
-    });
 
-    newPeer.on("connection", (conn) => {
-      console.log("Received connection from:", conn.peer);
-      setIsFriendJoined(true);
-      setConnectionEstablished(true);
-    });
+      try {
+        const res = await axios.post("/api/meeting/getToken", {
+          roomId: sessionId,
+          participantName,
+        });
+
+        const token = res.data.token;
+        const liveKitRoom = new Room();
+
+        liveKitRoom.on(
+          RoomEvent.TrackSubscribed,
+          (track, publication, participant) => {
+            if (track.kind === "video" && remoteVideoRef.current) {
+              track.attach(remoteVideoRef.current);
+              setFriendJoined(true);
+            }
+          }
+        );
+
+        await liveKitRoom.connect(
+          "wss://mockmate-ivq714ab.livekit.cloud",
+          token
+        );
+        room.current = liveKitRoom;
+
+        // 🛠 Fix for device-in-use error
+        const tracks = await createLocalTracks({ video: true, audio: true });
+        localTracks.current = tracks;
+
+        tracks.forEach((track) => {
+          liveKitRoom.localParticipant.publishTrack(track);
+          if (track.kind === "video" && myVideoRef.current) {
+            track.attach(myVideoRef.current);
+          }
+        });
+      } catch (error) {
+        console.error("LiveKit connection error:", error);
+      }
+    };
+
+    startLiveKit();
 
     return () => {
-      newPeer.destroy();
+      // Cleanup tracks manually to free camera/mic
+      localTracks.current.forEach((track) => {
+        track.stop();
+        track.detach();
+      });
+
+      room.current?.disconnect();
     };
-  }, [sessionId, peerId, role, navigate]);
+  }, [sessionId, role, participantName, navigate]);
 
   const handleStartInterview = () => {
-    navigate(`/dashboard/interview/${sessionId}?peerId=${peerId}&role=${role}`);
+    // Disconnect & stop tracks to release device before switching pages
+    localTracks.current.forEach((track) => {
+      track.stop();
+      track.detach();
+    });
+    room.current?.disconnect();
+    navigate(
+      `/dashboard/interview?sessionId=${sessionId}&role=${role}&participantName=${participantName}`
+    );
   };
 
   return (
@@ -87,11 +121,11 @@ const WaitingRoom = () => {
             <UserCircle2 className="w-16 h-16 text-gray-500" />
           </div>
           <p className="text-gray-600">
-            {isFriendJoined
+            {friendJoined
               ? "Participant joined!"
               : "Waiting for participant..."}
           </p>
-          {!isFriendJoined && (
+          {!friendJoined && (
             <div className="flex items-center justify-center gap-2 mt-2">
               <span className="w-2 h-2 bg-gray-400 rounded-full animate-pulse" />
               <span className="w-2 h-2 bg-gray-400 rounded-full animate-pulse delay-200" />
@@ -111,18 +145,38 @@ const WaitingRoom = () => {
           <p className="font-semibold">Session ID:</p>
           <p>{sessionId}</p>
         </div>
-        <div>
-          <p className="font-semibold">Your Peer ID:</p>
-          <p>{peerId}</p>
-        </div>
 
         <Button
           className="bg-green-500 text-white p-2 mt-6"
-          disabled={!connectionEstablished}
+          disabled={!friendJoined}
           onClick={handleStartInterview}
         >
           Start Interview
         </Button>
+      </div>
+
+      <div className="flex justify-center gap-6 mt-6">
+        <div>
+          <h3 className="text-center mb-2">You</h3>
+          <video
+            ref={myVideoRef}
+            className="rounded-lg border"
+            width="300"
+            autoPlay
+            muted
+            playsInline
+          />
+        </div>
+        <div>
+          <h3 className="text-center mb-2">Friend</h3>
+          <video
+            ref={remoteVideoRef}
+            className="rounded-lg border"
+            width="300"
+            autoPlay
+            playsInline
+          />
+        </div>
       </div>
     </div>
   );
