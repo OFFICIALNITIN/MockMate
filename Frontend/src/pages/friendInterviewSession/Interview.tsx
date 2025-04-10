@@ -1,9 +1,8 @@
 import {
   Room,
-  Track,
   createLocalTracks,
   RoomEvent,
-  RemoteParticipant,
+  VideoPresets,
 } from "livekit-client";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -16,7 +15,6 @@ const Interview = () => {
   const participantName = searchParams.get("participantName");
 
   const room = useRef<Room | null>(null);
-
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const [connected, setConnected] = useState(false);
@@ -24,21 +22,23 @@ const Interview = () => {
 
   useEffect(() => {
     const connectToRoom = async () => {
-      console.log(sessionId);
       try {
         const res = await axios.post("/api/meeting/getToken", {
           roomId: sessionId,
           participantName,
         });
 
-        console.log(res);
-
         const token = res.data.token;
-        const liveKitRoom = new Room();
 
+        // Get local media first before connecting
+        const localTracks = await createLocalTracks({
+          video: VideoPresets.h720,
+          audio: true,
+        });
+
+        const liveKitRoom = new Room();
         room.current = liveKitRoom;
 
-        // Subscribe to remote video
         liveKitRoom.on(
           RoomEvent.TrackSubscribed,
           (track, publication, participant) => {
@@ -52,18 +52,16 @@ const Interview = () => {
           "wss://mockmate-ivq714ab.livekit.cloud",
           token
         );
+
         setConnected(true);
 
-        const localTracks = await createLocalTracks({
-          audio: true,
-          video: true,
-        });
-        localTracks.forEach((track) => {
-          liveKitRoom.localParticipant.publishTrack(track);
+        // Publish local tracks
+        for (const track of localTracks) {
+          await liveKitRoom.localParticipant.publishTrack(track);
           if (track.kind === "video" && localVideoRef.current) {
             track.attach(localVideoRef.current);
           }
-        });
+        }
       } catch (err) {
         console.error("Failed to connect to LiveKit:", err);
         setError("Could not connect to video call");
@@ -73,7 +71,11 @@ const Interview = () => {
     connectToRoom();
 
     return () => {
-      room.current?.disconnect();
+      const currentRoom = room.current;
+      if (currentRoom) {
+        currentRoom.removeAllListeners();
+        currentRoom.disconnect();
+      }
     };
   }, [sessionId, participantName]);
 

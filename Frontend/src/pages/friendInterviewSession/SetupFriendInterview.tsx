@@ -53,13 +53,13 @@ const SetupFriendInterview = () => {
 
       navigate(
         `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewee&participantName=${encodeURIComponent(
-          username
+          "interviewee"
         )}`
       );
     } else {
       // interviewer: already generated sessionId and peerId
       console.log(username);
-      if (!inviteLink || !username) {
+      if (!inviteLink) {
         return alert("Please generate an invite link!");
       }
 
@@ -68,7 +68,7 @@ const SetupFriendInterview = () => {
 
       navigate(
         `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewer&participantName=${encodeURIComponent(
-          username
+          "interviewer"
         )}`
       );
     }
