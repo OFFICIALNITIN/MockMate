@@ -201,7 +201,7 @@ const UserSkillAssessment = () => {
         });
       }
       console.log(res);
-      const score = res?.data.score;
+      const score = res?.score;
       dispatch(setAssessmentScore(score));
     } catch (error: any) {
       console.error(

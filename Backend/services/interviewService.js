@@ -21,7 +21,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 //       Return ONLY a valid JSON array of these objects with no additional text or markdown.
 //     `;
 
-//     const model = genAI.getGenerativeModel({ 
+//     const model = genAI.getGenerativeModel({
 //       model: "gemini-1.5-flash",
 //       generationConfig: {
 //         res
@@ -38,7 +38,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 //     const jsonString = responseText.slice(jsonStart, jsonEnd);
 
 //     const questions = JSON.parse(jsonString);
-    
+
 //     if (!Array.isArray(questions)) {
 //       throw new Error("AI did not return valid question array");
 //     }
@@ -50,7 +50,11 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 //   }
 // };
 
-const generateInterviewQuestions = async (skillName, skillScore, interviewType) => {
+const generateInterviewQuestions = async (
+  skillName,
+  skillScore,
+  interviewType
+) => {
   try {
     const prompt = `
 You are an AI interviewer conducting a real-time technical interview for a candidate.  
@@ -109,8 +113,8 @@ No explanation or markdown.
     const model = genAI.getGenerativeModel({
       model: "gemini-1.5-flash",
       generationConfig: {
-        responseMimeType: "application/json"
-      }
+        responseMimeType: "application/json",
+      },
     });
 
     const result = await model.generateContent(prompt);
@@ -133,7 +137,6 @@ No explanation or markdown.
     throw new Error(`Question generation failed: ${error.message}`);
   }
 };
-
 
 const evaluateFullInterview = async (interviewData) => {
   try {
@@ -169,19 +172,19 @@ const evaluateFullInterview = async (interviewData) => {
       Return ONLY this JSON. Do NOT include markdown or other text.
     `;
 
-    const model = genAI.getGenerativeModel({ 
+    const model = genAI.getGenerativeModel({
       model: "gemini-1.5-flash",
       generationConfig: {
-        responseMimeType: "application/json"
-      }
+        responseMimeType: "application/json",
+      },
     });
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
 
     const responseText = response.text().trim();
-    const jsonStart = responseText.indexOf('{');
-    const jsonEnd = responseText.lastIndexOf('}') + 1;
+    const jsonStart = responseText.indexOf("{");
+    const jsonEnd = responseText.lastIndexOf("}") + 1;
     const jsonString = responseText.slice(jsonStart, jsonEnd);
 
     return JSON.parse(jsonString);
@@ -193,5 +196,5 @@ const evaluateFullInterview = async (interviewData) => {
 
 module.exports = {
   generateInterviewQuestions,
-  evaluateFullInterview
+  evaluateFullInterview,
 };

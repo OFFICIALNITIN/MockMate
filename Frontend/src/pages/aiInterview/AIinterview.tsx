@@ -1,39 +1,176 @@
 import { useSelector } from "react-redux";
-import { RootState } from "@/store";
+import { RootState, useAppDispatch } from "@/store";
 import { LiveKitRoom, useTracks, VideoTrack } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { Button } from "@/components/ui/button";
 import { Track } from "livekit-client";
-import { useState } from "react";
-import { Mic, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AudioLines, Mic, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  addQAEntry,
+  fetchAIQuestions,
+  resetInterview,
+  submitResponse,
+  toNextQuestion,
+} from "@/features/interview/interviewAI";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const AIinterview = () => {
   const { token, roomId } = useSelector((state: RootState) => state.interview);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const skillId = searchParams.get("skillId");
+  const { userId } = useSelector((state: RootState) => state.users);
+  const { questions, currentQuestionIndex, qaList } = useSelector(
+    (state: RootState) => state.aiInterview
+  );
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
+
+  console.log(questions);
+  console.log(qaList);
   const [messages, setMessages] = useState([
     {
-      text: "Hello! I'll be your AI interviewer today. What position are you interviewing for?",
-      time: "09:48 PM",
+      text: "Hello! I'll be your AI interviewer today.",
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
       sender: "AI",
     },
   ]);
 
   const [input, setInput] = useState("");
+  const [isRecording, setIsRecording] = useState(false);
+  const dispatch = useAppDispatch();
 
   const handleSend = () => {
     if (!input.trim()) return;
-    setMessages([
-      ...messages,
-      {
-        text: input,
+    const timeNow = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    const userMessage = {
+      text: input,
+      time: timeNow,
+      sender: "you",
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+
+    dispatch(
+      addQAEntry({
+        question: questions[currentQuestionIndex - 1],
+        answer: input,
+        type: "text",
+        time: timeNow,
+      })
+    );
+
+    const nextQ = questions[currentQuestionIndex];
+    if (nextQ) {
+      setTimeout(() => {
+        const aiMessage = {
+          text: nextQ.question,
+          time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          sender: "AI",
+        };
+        setMessages((prev) => [...prev, aiMessage]);
+        dispatch(toNextQuestion());
+      }, 1000);
+    }
+    setInput("");
+  };
+
+  //Speech recognition function
+  const startVoiceRecognition = () => {
+    const recognition = new (window.SpeechRecognition ||
+      window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+
+    recognition.onresult = (event: any) => {
+      console.log(event);
+      const transcript = event.results[0][0].transcript;
+      console.log(transcript);
+      setInput(transcript);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Speech Recognition Error: ", event.error);
+      setIsRecording(false);
+    };
+
+    recognition.start();
+    setIsRecording(true);
+  };
+
+  const toggleVoiceInput = () => {
+    if (isRecording) {
+      const recognition = new (window.SpeechRecognition ||
+        window.webkitSpeechRecognition)();
+      recognition.stop();
+      setIsRecording(false);
+      handleSend();
+    } else {
+      console.log("toggle voice input");
+      startVoiceRecognition();
+    }
+  };
+
+  useEffect(() => {
+    if (!userId || !skillId) throw new Error("user and skill required.");
+    dispatch(
+      fetchAIQuestions({
+        userId: userId,
+        skillId: skillId,
+        interviewType: "AI",
+      })
+    );
+  }, [userId, skillId, dispatch]);
+
+  useEffect(() => {
+    if (questions.length > 0 && currentQuestionIndex === 0) {
+      const firstQuestion = {
+        text: questions[0].question,
         time: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        sender: "You",
-      },
-    ]);
+        sender: "AI",
+      };
+      setMessages((prev) => [...prev, firstQuestion]);
+      dispatch(toNextQuestion());
+    }
+  }, [questions, currentQuestionIndex, dispatch]);
+
+  const exitInterview = () => {
+    dispatch(resetInterview());
+    navigate("/dashboard/ai-setup");
   };
+
+  const finishInterview = () => {
+    if (!userId || !skillId) throw new Error("Something went wrong.");
+    dispatch(submitResponse({ userId, skillId }));
+    navigate("/dashboard/feedback");
+  };
+
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages]);
 
   if (!token || !roomId) {
     return (
@@ -43,15 +180,25 @@ const AIinterview = () => {
     );
   }
 
+  console.log(isRecording);
+
   return (
     <div className="h-screen w-full flex flex-col bg-gray-100">
       {/* Navbar */}
       <div className="flex items-center justify-between p-4 border-b bg-white">
-        <Button className="bg-blue-600 text-white hover:bg-white hover:text-blue-600">
+        <Button
+          onClick={exitInterview}
+          className="bg-blue-600 text-white hover:bg-white hover:text-blue-600"
+        >
           &larr; Exit Interview
         </Button>
         <div className="text-lg font-semibold">AI Interview Session</div>
-        <div></div>
+        <Button
+          onClick={finishInterview}
+          className="bg-blue-600 text-white hover:bg-white hover:text-blue-600"
+        >
+          Finish Interview &rarr;
+        </Button>
       </div>
 
       {/* Main Content */}
@@ -85,7 +232,10 @@ const AIinterview = () => {
 
         {/* Right Panel: Chat Messages */}
         <div className="flex-1 flex flex-col bg-white p-4 rounded-lg shadow-md overflow-hidden">
-          <div className="flex-1 overflow-y-auto space-y-4">
+          <div
+            className="flex-1 overflow-y-scroll space-y-4"
+            ref={chatContainerRef}
+          >
             {messages.map((msg, index) => (
               <div
                 key={index}
@@ -114,8 +264,12 @@ const AIinterview = () => {
           </div>
 
           <div className="border-t p-4 flex items-center gap-2">
-            <Button>
-              <Mic />
+            <Button
+              onClick={toggleVoiceInput}
+              variant="ghost"
+              className={isRecording ? "!bg-red-500 animate-pulse" : ""}
+            >
+              {isRecording ? <AudioLines /> : <Mic />}
             </Button>
             <Input
               type="text"

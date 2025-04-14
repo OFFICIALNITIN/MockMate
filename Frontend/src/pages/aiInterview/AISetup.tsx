@@ -1,23 +1,31 @@
-import { createMeeting, fetchToken } from "@/features/interview/interviewSlice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { fetchToken } from "@/features/interview/interviewSlice";
 import { RootState, AppDispatch } from "@/store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 
 const AISetup = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { roomId, token, isLoading } = useSelector(
-    (state: RootState) => state.interview
-  );
+  const [skill, setSkill] = useState("");
 
-  console.log(roomId);
+  const { skills } = useSelector((state: RootState) => state.users);
+
+  console.log(skills);
 
   const handleStartInterview = async () => {
     const action = await dispatch(fetchToken(`room-${Date.now()}`));
     console.log(action);
     if (fetchToken.fulfilled.match(action)) {
-      navigate(`/dashboard/ai-interview`);
+      navigate(`/dashboard/ai-interview?skillId=${skill}`);
     }
   };
 
@@ -48,6 +56,22 @@ const AISetup = () => {
           <li>Have your resume or notes ready for reference</li>
           <li>Allow browser permissions for camera and microphone</li>
         </ul>
+      </div>
+
+      <div className="mb-10">
+        <h2 className="text-xl font-semibold mb-4">Select Skill</h2>
+        <Select onValueChange={setSkill} value={skill}>
+          <SelectTrigger className="w-full border p-2 rounded-md mb-5">
+            <SelectValue placeholder="Select" />
+          </SelectTrigger>
+          <SelectContent>
+            {skills.map((skill) => (
+              <SelectItem key={skill?.skillId} value={skill.skillId}>
+                {skill.skillName}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <button

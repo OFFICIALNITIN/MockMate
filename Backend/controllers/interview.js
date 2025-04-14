@@ -1,6 +1,6 @@
 const {
   generateInterviewQuestions,
-  evaluateFullInterview
+  evaluateFullInterview,
 } = require("../services/interviewService");
 const User = require("../models/User");
 
@@ -9,7 +9,7 @@ const generateQuestions = async (req, res) => {
     const { userId, skillId, interviewType } = req.body;
 
     const user = await User.findById(userId).populate("skills.skill");
-    const skill = user.skills.find(s => s.skill._id.toString() === skillId);
+    const skill = user.skills.find((s) => s.skill._id.toString() === skillId);
 
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
@@ -25,12 +25,12 @@ const generateQuestions = async (req, res) => {
       success: true,
       skill: skill.skill.skillName,
       skillScore: skill.score,
-      questions
+      questions,
     });
   } catch (error) {
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: error.message 
+      error: error.message,
     });
   }
 };
@@ -40,7 +40,7 @@ const evaluateFullInterviewController = async (req, res) => {
     const { userId, skillId, interviewType, qaList } = req.body;
 
     const user = await User.findById(userId).populate("skills.skill");
-    const skill = user.skills.find(s => s.skill._id.toString() === skillId);
+    const skill = user.skills.find((s) => s.skill._id.toString() === skillId);
 
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
@@ -50,17 +50,17 @@ const evaluateFullInterviewController = async (req, res) => {
       skill: skill.skill.skillName,
       skillScore: skill.score,
       interviewType,
-      qaList
+      qaList,
     });
 
     res.json({
       success: true,
-      evaluation
+      evaluation,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -72,7 +72,9 @@ const findPeer = async (req, res) => {
     const user = await User.findById(userId).populate("skills.skill");
     if (!user) return res.status(404).json({ error: "User not found" });
 
-    const userSkill = user.skills.find(s => s.skill._id.toString() === skillId);
+    const userSkill = user.skills.find(
+      (s) => s.skill._id.toString() === skillId
+    );
     if (!userSkill) return res.status(404).json({ error: "Skill not found" });
 
     const peers = await User.find({
@@ -80,22 +82,29 @@ const findPeer = async (req, res) => {
       "skills.skill": userSkill.skill._id,
       "skills.score": {
         $gte: userSkill.score - 10,
-        $lte: userSkill.score + 10
+        $lte: userSkill.score + 10,
       },
-      isOnline: true
+      isOnline: true,
     })
-    .select("username profileImage skills peerId")
-    .limit(5);
+      .select("username profileImage skills peerId")
+      .limit(5);
 
     if (peers.length === 0) {
       return res.status(404).json({ error: "No suitable peers found" });
     }
 
-    const matchedPeer = peers.reduce((closest, peer) => {
-      const peerSkill = peer.skills.find(s => s.skill.equals(userSkill.skill._id));
-      const currentDiff = Math.abs(peerSkill.score - userSkill.score);
-      return currentDiff < closest.diff ? { peer, diff: currentDiff } : closest;
-    }, { peer: null, diff: Infinity }).peer;
+    const matchedPeer = peers.reduce(
+      (closest, peer) => {
+        const peerSkill = peer.skills.find((s) =>
+          s.skill.equals(userSkill.skill._id)
+        );
+        const currentDiff = Math.abs(peerSkill.score - userSkill.score);
+        return currentDiff < closest.diff
+          ? { peer, diff: currentDiff }
+          : closest;
+      },
+      { peer: null, diff: Infinity }
+    ).peer;
 
     res.json({
       success: true,
@@ -104,15 +113,16 @@ const findPeer = async (req, res) => {
         username: matchedPeer.username,
         profileImage: matchedPeer.profileImage,
         peerId: matchedPeer.peerId,
-        skillScore: matchedPeer.skills.find(s => s.skill.equals(userSkill.skill._id)).score
+        skillScore: matchedPeer.skills.find((s) =>
+          s.skill.equals(userSkill.skill._id)
+        ).score,
       },
-      yourSkillScore: userSkill.score
+      yourSkillScore: userSkill.score,
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -121,5 +131,5 @@ const findPeer = async (req, res) => {
 module.exports = {
   generateQuestions,
   evaluateFullInterviewController,
-  findPeer
+  findPeer,
 };
