@@ -26,9 +26,11 @@ const AIinterview = () => {
     (state: RootState) => state.aiInterview
   );
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
+  const hasShownFirstQuestion = useRef(false);
 
   console.log(questions);
   console.log(qaList);
+  console.log(currentQuestionIndex);
   const [messages, setMessages] = useState([
     {
       text: "Hello! I'll be your AI interviewer today.",
@@ -59,16 +61,22 @@ const AIinterview = () => {
 
     setMessages((prev) => [...prev, userMessage]);
 
-    dispatch(
-      addQAEntry({
-        question: questions[currentQuestionIndex - 1],
-        answer: input,
-        type: "text",
-        time: timeNow,
-      })
-    );
+    const currentQuestion = questions[currentQuestionIndex];
 
-    const nextQ = questions[currentQuestionIndex];
+    if (currentQuestion) {
+      dispatch(
+        addQAEntry({
+          question: currentQuestion,
+          answer: input,
+          type: "text",
+          time: timeNow,
+        })
+      );
+    }
+
+    setInput("");
+
+    const nextQ = questions[currentQuestionIndex + 1];
     if (nextQ) {
       setTimeout(() => {
         const aiMessage = {
@@ -80,10 +88,8 @@ const AIinterview = () => {
           sender: "AI",
         };
         setMessages((prev) => [...prev, aiMessage]);
-        dispatch(toNextQuestion());
       }, 1000);
     }
-    setInput("");
   };
 
   //Speech recognition function
@@ -138,7 +144,11 @@ const AIinterview = () => {
   }, [userId, skillId, dispatch]);
 
   useEffect(() => {
-    if (questions.length > 0 && currentQuestionIndex === 0) {
+    if (
+      questions.length > 0 &&
+      currentQuestionIndex === 0 &&
+      !hasShownFirstQuestion.current
+    ) {
       const firstQuestion = {
         text: questions[0].question,
         time: new Date().toLocaleTimeString([], {
@@ -147,10 +157,11 @@ const AIinterview = () => {
         }),
         sender: "AI",
       };
+      console.log(firstQuestion);
       setMessages((prev) => [...prev, firstQuestion]);
-      dispatch(toNextQuestion());
+      hasShownFirstQuestion.current = true;
     }
-  }, [questions, currentQuestionIndex, dispatch]);
+  }, [questions, currentQuestionIndex]);
 
   const exitInterview = () => {
     dispatch(resetInterview());

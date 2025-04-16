@@ -35,7 +35,14 @@ const initialState: userState = {
   skillCount: 0,
   isProfileSetup:
     typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("isProfileSetup") || "false")
+      ? (() => {
+          try {
+            const item = localStorage.getItem("isProfileSetup");
+            return item === "true";
+          } catch {
+            return false;
+          }
+        })()
       : false,
   loading: false,
   error: false,
