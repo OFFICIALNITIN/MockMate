@@ -89,6 +89,7 @@ const userSlice = createSlice({
       state.skills = action.payload.Skills;
       state.skillCount = action.payload.SkillCount;
       state.profileImage = action.payload.ProfileImage;
+      state.loading = false;
     },
 
     updateUserFailure(state) {
@@ -129,6 +130,7 @@ const userSlice = createSlice({
     updateUserSkills(state, action: PayloadAction<string[]>) {
       state.skills = action.payload;
       state.skillCount = action.payload.length;
+      state.loading = false;
     },
 
     removeSkill(state, action: PayloadAction<string>) {

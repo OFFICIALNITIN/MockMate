@@ -136,7 +136,7 @@ const ManageProfile = () => {
     const {
       fullName,
       email,
-      gender,
+
       college,
       year,
       branch,
@@ -461,10 +461,10 @@ const ManageProfile = () => {
                         </FormLabel>
                         <FormControl>
                           <div className="flex flex-wrap gap-2">
-                            {recommendedSkills.map((skill) => (
+                            {recommendedSkills.map((skill, index) => (
                               <button
                                 type="button"
-                                key={skill}
+                                key={index}
                                 className={`px-3 py-1 rounded-lg border ${
                                   field.value?.includes(skill)
                                     ? "bg-blue-500 text-white"
