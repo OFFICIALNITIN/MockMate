@@ -1,16 +1,9 @@
 import { Button } from "@/components/ui/button";
 import axios from "axios";
-import {
-  createLocalTracks,
-  RemoteParticipant,
-  Room,
-  RoomEvent,
-  Track,
-  LocalTrack,
-} from "livekit-client";
+import { createLocalTracks, Room, RoomEvent, LocalTrack } from "livekit-client";
 
 import { UserCircle2 } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 const WaitingRoom = () => {

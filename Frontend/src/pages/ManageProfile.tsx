@@ -83,6 +83,8 @@ const ManageProfile = () => {
     profileImage,
   } = useSelector((state: RootState) => state.users);
 
+  console.log(loading);
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
@@ -122,7 +124,7 @@ const ManageProfile = () => {
   }, [userId, dispatch]);
 
   const onSubmit = async (data: ProfileFormValues) => {
-    console.log("clicked submit button");
+    console.log("clicked submit button", data);
     if (!userId) {
       toast({
         variant: "destructive",
@@ -134,7 +136,7 @@ const ManageProfile = () => {
     const {
       fullName,
       email,
-      gender,
+
       college,
       year,
       branch,
@@ -248,7 +250,7 @@ const ManageProfile = () => {
 
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
-      {false ? (
+      {loading ? (
         <div className="flex items-center justify-center h-screen">
           <l-bouncy size="60" speed="1.5" color="blue"></l-bouncy>
         </div>
@@ -361,7 +363,7 @@ const ManageProfile = () => {
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className=" text-md text-blue-500">
+                      <FormLabel className="text-md text-blue-500">
                         Year
                       </FormLabel>
                       <FormControl>
@@ -369,14 +371,14 @@ const ManageProfile = () => {
                           onValueChange={field.onChange}
                           value={field.value}
                         >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select year" />
+                          <SelectTrigger className="focus-visible:ring-blue-500 focus-visible:ring-offset-0">
+                            <SelectValue placeholder="Select your year" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">1</SelectItem>
-                            <SelectItem value="2">2</SelectItem>
-                            <SelectItem value="3">3</SelectItem>
-                            <SelectItem value="4">4</SelectItem>
+                            <SelectItem value="1st">1st</SelectItem>
+                            <SelectItem value="2nd">2nd</SelectItem>
+                            <SelectItem value="3rd">3rd</SelectItem>
+                            <SelectItem value="4th">4th</SelectItem>
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -459,10 +461,10 @@ const ManageProfile = () => {
                         </FormLabel>
                         <FormControl>
                           <div className="flex flex-wrap gap-2">
-                            {recommendedSkills.map((skill) => (
+                            {recommendedSkills.map((skill, index) => (
                               <button
                                 type="button"
-                                key={skill}
+                                key={index}
                                 className={`px-3 py-1 rounded-lg border ${
                                   field.value?.includes(skill)
                                     ? "bg-blue-500 text-white"

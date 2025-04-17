@@ -35,7 +35,14 @@ const initialState: userState = {
   skillCount: 0,
   isProfileSetup:
     typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("isProfileSetup") || "false")
+      ? (() => {
+          try {
+            const item = localStorage.getItem("isProfileSetup");
+            return item === "true";
+          } catch {
+            return false;
+          }
+        })()
       : false,
   loading: false,
   error: false,
@@ -52,26 +59,36 @@ const userSlice = createSlice({
     updateUserSuccess(
       state,
       action: PayloadAction<{
-        userId: string;
-        username: string;
-        email: string;
-        name: string;
-        gender: string;
-        college: string;
-        year: string;
-        branch: string;
-        isProfileSetup: boolean;
+        UserId: string;
+        Username: string;
+        Email: string;
+        FullName: string;
+        Gender: string;
+        College: string;
+        Year: string;
+        Branch: string;
+
+        RoleId: string;
+        RoleName: string;
+        Skills: string[];
+        SkillCount: number;
+        ProfileImage: string;
       }>
     ) {
-      state.userId = action.payload.userId;
-      state.username = action.payload.username;
-      state.email = action.payload.email;
-      state.name = action.payload.name;
-      state.gender = action.payload.gender;
-      state.college = action.payload.college;
-      state.year = action.payload.year;
-      state.branch = action.payload.branch;
-      state.isProfileSetup = action.payload.isProfileSetup;
+      state.userId = action.payload.UserId;
+      state.username = action.payload.Username;
+      state.email = action.payload.Email;
+      state.name = action.payload.FullName;
+      state.gender = action.payload.Gender;
+      state.college = action.payload.College;
+      state.year = action.payload.Year;
+      state.branch = action.payload.Branch;
+
+      state.roleName = action.payload.RoleName;
+      state.roleId = action.payload.RoleId;
+      state.skills = action.payload.Skills;
+      state.skillCount = action.payload.SkillCount;
+      state.profileImage = action.payload.ProfileImage;
       state.loading = false;
     },
 
@@ -113,6 +130,7 @@ const userSlice = createSlice({
     updateUserSkills(state, action: PayloadAction<string[]>) {
       state.skills = action.payload;
       state.skillCount = action.payload.length;
+      state.loading = false;
     },
 
     removeSkill(state, action: PayloadAction<string>) {
@@ -141,6 +159,7 @@ const userSlice = createSlice({
       state.skills = action.payload.skills;
       state.profileImage = action.payload.ProfileImage;
       state.roleId = action.payload.roleId;
+      state.loading = false;
     },
   },
 });

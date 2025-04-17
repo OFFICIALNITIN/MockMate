@@ -17,6 +17,7 @@ import { RootState } from "@/store";
 import SetupFriendInterview from "./friendInterviewSession/SetupFriendInterview";
 import WaitingRoom from "./friendInterviewSession/WaitingRoom";
 import Interview from "./friendInterviewSession/Interview";
+import FeedBackUI from "./aiInterview/FeedBackUI";
 
 const Dashboard = () => {
   const location = useLocation();
@@ -74,6 +75,14 @@ const Dashboard = () => {
             element={
               <DashboardPrivateRoute>
                 <AIinterview />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="feedback"
+            element={
+              <DashboardPrivateRoute>
+                <FeedBackUI />
               </DashboardPrivateRoute>
             }
           />

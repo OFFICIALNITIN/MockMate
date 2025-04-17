@@ -1,4 +1,5 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { RootState } from "@/store";
+import { createAsyncThunk, createSlice, GetThunkAPI } from "@reduxjs/toolkit";
 import axios from "axios";
 
 interface Question {
@@ -16,12 +17,31 @@ interface Evaluation {
   suggestedResources: string[];
 }
 
+interface UserResponse {
+  question: string;
+  answer: string;
+  type: "text" | "voice";
+  time: string;
+}
+
+interface QA {
+  question: string;
+  answer: string;
+  type: "text" | "voice";
+  time: string;
+  correctAnswer?: string;
+  difficulty?: string;
+  concept?: string;
+}
+
 interface InterviewAIState {
   questions: Question[];
   isLoading: boolean;
   error: string | null;
   currentQuestionIndex: number;
   evaluations: Evaluation[];
+  userResponse: UserResponse[];
+  qaList: QA[];
 }
 
 const initialState: InterviewAIState = {
@@ -30,6 +50,8 @@ const initialState: InterviewAIState = {
   error: null,
   currentQuestionIndex: 0,
   evaluations: [],
+  userResponse: [],
+  qaList: [],
 };
 
 // Thunk to fetch questions
@@ -53,6 +75,26 @@ export const fetchAIQuestions = createAsyncThunk(
   }
 );
 
+//Thunk to submit answers
+export const submitResponse = createAsyncThunk<
+  any, // return type
+  { userId: string; skillId: string }, // argument type
+  { state: RootState } // to type `thunkAPI.getState()`
+>("interviewAI/submitResponse", async ({ userId, skillId }, thunkAPI) => {
+  const state = thunkAPI.getState();
+  const qaList = state.aiInterview.qaList;
+
+  const res = await axios.post("/api/interview/evaluate-answer", {
+    userId,
+    skillId,
+    interviewType: "AI",
+    qaList,
+  });
+  console.log(res);
+
+  return res.data;
+});
+
 const interviewAISlice = createSlice({
   name: "interviewAI",
   initialState,
@@ -65,7 +107,59 @@ const interviewAISlice = createSlice({
       state.questions = [];
       state.currentQuestionIndex = 0;
       state.evaluations = [];
+      state.userResponse = [];
       state.error = null;
+    },
+
+    addUserResponse(
+      state,
+      action: {
+        payload: {
+          question: string;
+          answer: string;
+          type: "text" | "voice";
+          time: string;
+        };
+      }
+    ) {
+      state.userResponse.push(action.payload);
+    },
+    submitAnswerAndMoveNext(
+      state,
+      action: {
+        payload: {
+          question: string;
+          answer: string;
+          type: "text" | "voice";
+          time: string;
+        };
+      }
+    ) {
+      state.userResponse.push(action.payload);
+      state.currentQuestionIndex += 1;
+    },
+    addQAEntry(
+      state,
+      action: {
+        payload: {
+          question: Question;
+          answer: string;
+          type: "text" | "voice";
+          time: string;
+        };
+      }
+    ) {
+      const { question, answer, type, time } = action.payload;
+      state.qaList.push({
+        question: question.question,
+        answer,
+        type,
+        time,
+        correctAnswer: question.correctAnswer,
+        difficulty: question.difficulty,
+        concept: question.concept,
+      });
+      state.currentQuestionIndex += 1;
     },
   },
 
@@ -85,8 +179,29 @@ const interviewAISlice = createSlice({
       .addCase(fetchAIQuestions.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.error.message || "Failed to fetch questions";
+      })
+
+      .addCase(submitResponse.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+
+      .addCase(submitResponse.fulfilled, (state, action) => {
+        state.evaluations = action.payload;
+        state.isLoading = false;
+      })
+
+      .addCase(submitResponse.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message || "Failed to fetch evaluation.";
       });
   },
 });
-export const { toNextQuestion, resetInterview } = interviewAISlice.actions;
+export const {
+  toNextQuestion,
+  resetInterview,
+  addUserResponse,
+  submitAnswerAndMoveNext,
+  addQAEntry,
+} = interviewAISlice.actions;
 export default interviewAISlice.reducer;

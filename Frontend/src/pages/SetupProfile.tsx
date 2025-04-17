@@ -27,6 +27,7 @@ import { RootState, useAppDispatch } from "@/store";
 import { toast } from "@/hooks/use-toast";
 import { UpdateUserData } from "@/features/user/userAPI";
 import {
+  updateIsProfileSetup,
   updateUserFailure,
   updateUserRequest,
   updateUserRole,
@@ -106,7 +107,7 @@ const SetupProfile = () => {
     try {
       const res = await UpdateUserData(userId, gender, college, year, branch);
       const { isProfileSetup } = res.updatedUser;
-      console.log(role);
+      console.log(isProfileSetup);
       toast({
         description: "Profile updated successfully!",
         className: "bg-green-600 text-white font-semibold",
@@ -122,12 +123,13 @@ const SetupProfile = () => {
           college,
           year,
           branch,
-          isProfileSetup,
         })
       );
+      dispatch(updateIsProfileSetup(isProfileSetup));
       if (selectedRole?.roleName) {
         dispatch(updateUserRole({ roleName: selectedRole.roleName })); // Only dispatch if roleName is defined
         dispatch(nextStep());
+
         navigate("/dashboard/setup-skills");
       } else {
         console.error("Selected role name is undefined");
