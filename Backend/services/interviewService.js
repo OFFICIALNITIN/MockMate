@@ -74,7 +74,6 @@ The candidate has the following profile:
    - Format for each question:
      {
        "question": "Your question here?",
-       "correctAnswer": "Exact correct option text",
        "difficulty": "Easy/Medium/Hard",
        "concept": "Specific concept tested"
      }
@@ -100,7 +99,6 @@ Return ONLY a valid JSON array of 5 questions:
 [
   {
     "question": "Question text?",
-    "correctAnswer": "Most correct answer",
     "difficulty": "Easy/Medium/Hard",
     "concept": "Specific concept tested"
   }
