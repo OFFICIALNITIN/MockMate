@@ -3,109 +3,66 @@ require("dotenv").config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-// const generateInterviewQuestions = async (skillName, skillScore, interviewType) => {
-//   try {
-//     const prompt = `
-//       Generate 5 technical interview questions for ${interviewType} interview.
-//       Skill: ${skillName}
-//       User Skill Level: ${skillScore}/100
-
-//       For each question provide STRICTLY in this JSON format:
-//       {estion": "Question text?",
-//         "options": ["Option1", "Option2", "Option3", "Option4"],
-//         "correctAnswer": "Exact correct option text",
-//         "difficulty": "Easy/Medium/Hard",
-//         "concept": "Specific concept tested"
-//       }
-
-//       Return ONLY a valid JSON array of these objects with no additional text or markdown.
-//     `;
-
-//     const model = genAI.getGenerativeModel({
-//       model: "gemini-1.5-flash",
-//       generationConfig: {
-//         res
-//         "quponseMimeType: "application/json"
-//       }
-//     });
-
-//     const result = await model.generateContent(prompt);
-//     const response = await result.response;
-
-//     const responseText = response.text().trim();
-//     const jsonStart = responseText.indexOf('[');
-//     const jsonEnd = responseText.lastIndexOf(']') + 1;
-//     const jsonString = responseText.slice(jsonStart, jsonEnd);
-
-//     const questions = JSON.parse(jsonString);
-
-//     if (!Array.isArray(questions)) {
-//       throw new Error("AI did not return valid question array");
-//     }
-
-//     return questions;
-//   } catch (error) {
-//     console.error("AI Interview Service Error:", error);
-//     throw new Error(`Question generation failed: ${error.message}`);
-//   }
-// };
-
-const generateInterviewQuestions = async (
-  skillName,
-  skillScore,
-  interviewType
-) => {
+const generateInterviewQuestions = async (skillName, skillScore, interviewType) => {
   try {
-    const prompt = `
-You are an AI interviewer conducting a real-time technical interview for a candidate.  
-The candidate has the following profile:  
-- Skill: ${skillName}  
-- Skill Level: ${skillScore}/100  
-- Interview Type: ${interviewType}  
+    const friendPrompt = `
+      Generate a friendly peer-to-peer interview scenario for ${skillName}.
+      User Skill Level: ${skillScore}/100
 
-### Interview Flow:
-1. Start the Interview:
-   - Greet the candidate and briefly introduce yourself.
-   - Mention that you will ask technical questions one by one based on their skill level.
-   - Encourage them to answer clearly and concisely.
+      STRICTLY follow these rules:
+      1. Return ONLY JSON, no other text or markdown
+      2. Format for each question:
+      {
+        "question": "Question text?",
+        "type": "technical/behavioral",
+        "expectedAnswer": "3-4 line ideal answer",
+        "keyPoints": ["key point 1", "key point 2"],
+        "followUpQuestion": "Natural follow-up question",
+        "difficulty": "Easy/Medium/Hard"
+      }
+      3. Generate exactly 5 questions
+      4. Difficulty should progress from Easy to Hard
 
-2. Ask Questions Dynamically:
-   - Ask the first question based on their skill and difficulty level.
-   - Format for each question:
-     {
-       "question": "Your question here?",
-       "difficulty": "Easy/Medium/Hard",
-       "concept": "Specific concept tested"
-     }
+      Example of valid output:
+      [
+        {
+          "question": "How would you explain closures in JavaScript?",
+          "type": "technical",
+          "expectedAnswer": "Closures are functions that remember...",
+          "keyPoints": ["Lexical scope", "Memory management"],
+          "followUpQuestion": "Can you give a practical example?",
+          "difficulty": "Medium"
+        }
+      ]
+    `;
 
-   - Wait for the candidate's answer (assume you will get it in real-time).
+    const professionalPrompt = `
+      Generate professional technical interview questions for ${skillName}.
+      User Skill Level: ${skillScore}/100
+      Interview Type: ${interviewType}
 
-3. Evaluate the Answer in JSON format:
-   - For now, skip evaluation. Only return questions.
+      STRICTLY follow these rules:
+      1. Return ONLY JSON, no other text or markdown
+      2. Format for each question:
+      {
+        "question": "Question text?",
+        "difficulty": "Easy/Medium/Hard",
+        "concept": "Specific concept tested",
+      }
+      3. Generate exactly 5 questions
+      4. Match difficulty to skill level
 
-4. Proceed to the Next Question:
-   - Adjust question difficulty based on user skill level:  
-     - If skillScore < 40: mostly Easy  
-     - If 40 <= skillScore <= 70: Easy & Medium  
-     - If skillScore > 70: Medium & Hard
+      Example of valid output:
+      [
+        {
+          "question": "What is a closure in JavaScript?",
+          "difficulty": "Medium",
+          "concept": "Closures",
+        }
+      ]
+    `;
 
-   - Provide 5 such questions in total, covering varied concepts.
-
-5. End the Interview:
-   - Do not include this part in the current session — we only want questions.
-
-### Final Output Format:
-Return ONLY a valid JSON array of 5 questions:
-[
-  {
-    "question": "Question text?",
-    "difficulty": "Easy/Medium/Hard",
-    "concept": "Specific concept tested"
-  }
-]
-No explanation or markdown.
-`;
-
+    const prompt = interviewType === 'friend' ? friendPrompt : professionalPrompt;
     const model = genAI.getGenerativeModel({
       model: "gemini-1.5-flash",
       generationConfig: {
@@ -117,80 +74,136 @@ No explanation or markdown.
     const response = await result.response;
     const responseText = response.text().trim();
 
-    const jsonStart = responseText.indexOf("[");
-    const jsonEnd = responseText.lastIndexOf("]") + 1;
-    const jsonString = responseText.slice(jsonStart, jsonEnd);
+    // More robust JSON cleaning
+    const cleanJsonString = responseText
+      // Remove markdown code blocks
+      .replace(/```json/g, '')
+      .replace(/```/g, '')
+      // Remove any text before first [ or {
+      .replace(/^[^\[{]*/, '')
+      // Remove any text after last ] or }
+      .replace(/[^\]}]*$/, '');
 
-    const questions = JSON.parse(jsonString);
+    try {
+      const questions = JSON.parse(cleanJsonString);
 
-    if (!Array.isArray(questions)) {
-      throw new Error("AI did not return a valid array of questions");
+      if (!Array.isArray(questions) || questions.length !== 5) {
+        throw new Error("AI did not return exactly 5 questions in array format");
+      }
+
+      return questions;
+    } catch (parseError) {
+      console.error("JSON Parsing Failed:", {
+        originalResponse: responseText,
+        cleanedJson: cleanJsonString,
+        error: parseError.message
+      });
+      throw new Error(`Failed to parse AI response. Please try again. Error: ${parseError.message}`);
     }
-
-    return questions;
   } catch (error) {
-    console.error("AI Interview Question Generation Error:", error);
+    console.error("Question Generation Error:", {
+      skillName,
+      skillScore,
+      interviewType,
+      error: error.message,
+      stack: error.stack
+    });
     throw new Error(`Question generation failed: ${error.message}`);
   }
 };
 
 const evaluateFullInterview = async (interviewData) => {
   try {
+    const isFriendMode = interviewData.interviewType === 'friend';
+    
     const prompt = `
-      Evaluate this full interview session.
-
+      Evaluate this ${isFriendMode ? 'peer practice' : 'technical'} interview.
       Skill: ${interviewData.skill}
-      Interview Type: ${interviewData.interviewType}
-      User Skill Score: ${interviewData.skillScore}
-
+      Skill Level: ${interviewData.skillScore}/100
+      
       Questions and Answers:
       ${JSON.stringify(interviewData.qaList, null, 2)}
-
-      Provide evaluation STRICTLY in the following JSON format:
+      
+      Provide evaluation in STRICT JSON format:
       {
-        "skill": "${interviewData.skill}",
-        "interviewType": "${interviewData.interviewType}",
         "overallScore": 0-100,
-        "feedback": "Short paragraph of overall feedback",
-        "perQuestionEvaluation": [
+        "feedback": "Concise overall feedback",
+        ${
+          isFriendMode 
+            ? `"keyPointsCovered": ["list", "of", "covered", "points"],
+              "keyPointsMissed": ["list", "of", "missed", "points"],
+              "followUpSuggestions": ["suggested", "follow", "ups"]`
+            : `"technicalAccuracy": 0-100,
+               "problemSolvingScore": 0-100,
+               "improvementAreas": ["list", "of", "areas"]`
+        },
+        "detailedFeedback": [
           {
             "question": "Question text",
-            "userAnswer": "Answer user gave",
-            "correctAnswer": "Correct answer",
-            "score": 0-100,
-            "accuracy": "Assessment of this answer",
-            "improvementTips": ["tip1", "tip2"]
+            "assessment": "Question-specific feedback",
+            "score": 0-100
           }
-        ],
-        "finalSuggestions": ["Overall tip 1", "Overall tip 2"]
+        ]
       }
-
-      Return ONLY this JSON. Do NOT include markdown or other text.
+      
+      Return ONLY this JSON object with no additional text.
     `;
 
-    const model = genAI.getGenerativeModel({
+    const model = genAI.getGenerativeModel({ 
       model: "gemini-1.5-flash",
       generationConfig: {
-        responseMimeType: "application/json",
-      },
+        responseMimeType: "application/json"
+      }
     });
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-
     const responseText = response.text().trim();
-    const jsonStart = responseText.indexOf("{");
-    const jsonEnd = responseText.lastIndexOf("}") + 1;
-    const jsonString = responseText.slice(jsonStart, jsonEnd);
 
-    return JSON.parse(jsonString);
+    try {
+      const jsonStart = responseText.indexOf('{');
+      const jsonEnd = responseText.lastIndexOf('}') + 1;
+      const jsonString = responseText.slice(jsonStart, jsonEnd);
+      
+      const evaluation = JSON.parse(jsonString);
+      
+      // Validate evaluation structure
+      const requiredFields = [
+        'overallScore', 
+        'feedback', 
+        'detailedFeedback',
+        ...(isFriendMode 
+          ? ['keyPointsCovered', 'keyPointsMissed'] 
+          : ['technicalAccuracy', 'problemSolvingScore'])
+      ];
+      
+      requiredFields.forEach(field => {
+        if (!(field in evaluation)) {
+          throw new Error(`Evaluation missing required field: ${field}`);
+        }
+      });
+      
+      return evaluation;
+      
+    } catch (parseError) {
+      console.error("Failed to parse evaluation:", {
+        responseText,
+        error: parseError.message
+      });
+      throw new Error(`Failed to parse evaluation: ${parseError.message}`);
+    }
+    
   } catch (error) {
-    console.error("AI Full Evaluation Error:", error);
-    throw new Error(`Full interview evaluation failed: ${error.message}`);
+    console.error("Interview Evaluation Failed:", {
+      interviewData,
+      error: error.message,
+      stack: error.stack
+    });
+    throw new Error(`Evaluation failed: ${error.message}`);
   }
 };
 
 module.exports = {
   generateInterviewQuestions,
-  evaluateFullInterview,
+  evaluateFullInterview
 };
