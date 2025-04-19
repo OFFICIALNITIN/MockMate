@@ -69,63 +69,76 @@ const findPeer = async (req, res) => {
   try {
     const { userId, skillId } = req.body;
 
+    // Fetch user and populate skills with their skill details
     const user = await User.findById(userId).populate("skills.skill");
     if (!user) return res.status(404).json({ error: "User not found" });
 
+    // Find the skill object in the user's skills array that matches the skillId
     const userSkill = user.skills.find(
-      (s) => s.skill._id.toString() === skillId
+      (s) => s.skill && s.skill._id.toString() === skillId
     );
-    if (!userSkill) return res.status(404).json({ error: "Skill not found" });
+    if (!userSkill)
+      return res.status(404).json({ error: "Skill not found in user profile" });
 
+    // Find potential peers based on the skill and score range (±5)
     const peers = await User.find({
       _id: { $ne: userId },
       "skills.skill": userSkill.skill._id,
       "skills.score": {
-        $gte: userSkill.score - 10,
-        $lte: userSkill.score + 10,
+        $gte: userSkill.score - 15,
+        $lte: userSkill.score + 15,
       },
-      isOnline: true,
     })
-      .select("username profileImage skills peerId")
-      .limit(5);
+      .select("username profileImage skills")
+      .limit(5)
+      .populate("skills.skill");
 
+    // If no peers found
     if (peers.length === 0) {
       return res.status(404).json({ error: "No suitable peers found" });
     }
 
+    // Find the closest peer by score
     const matchedPeer = peers.reduce(
       (closest, peer) => {
-        const peerSkill = peer.skills.find((s) =>
-          s.skill.equals(userSkill.skill._id)
+        const peerSkill = peer.skills.find(
+          (s) => s.skill && s.skill._id.toString() === skillId
         );
-        const currentDiff = Math.abs(peerSkill.score - userSkill.score);
-        return currentDiff < closest.diff
-          ? { peer, diff: currentDiff }
-          : closest;
+        if (!peerSkill) return closest;
+
+        const diff = Math.abs(peerSkill.score - userSkill.score);
+        return diff < closest.diff ? { peer, diff } : closest;
       },
       { peer: null, diff: Infinity }
     ).peer;
+
+    // If no closest peer found
+    if (!matchedPeer) {
+      return res.status(404).json({ error: "No matching peer found" });
+    }
+
+    const matchedPeerSkill = matchedPeer.skills.find(
+      (s) => s.skill._id.toString() === skillId
+    );
 
     res.json({
       success: true,
       peer: {
         id: matchedPeer._id,
         username: matchedPeer.username,
-        profileImage: matchedPeer.profileImage,
-        peerId: matchedPeer.peerId,
-        skillScore: matchedPeer.skills.find((s) =>
-          s.skill.equals(userSkill.skill._id)
-        ).score,
+        skillScore: matchedPeerSkill.score,
+        level: matchedPeerSkill.level,
       },
       yourSkillScore: userSkill.score,
+      yourLevel: userSkill.level,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
+    console.error("Error in findPeer:", error);
+    res.status(500).json({ success: false, error: error.message });
   }
 };
+
+
 
 // request
 
