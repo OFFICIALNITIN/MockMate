@@ -18,7 +18,7 @@ const signupUser = async (req, res) => {
 
     // Generate OTP
     const otp = Math.floor(100000 + Math.random() * 900000);
-    otpStore[email] = { otp, expiresAt: Date.now() + 60000 }; // Store OTP with expiry time (1 minute)
+    otpStore[email] = { otp, expiresAt: Date.now() + 600000 }; // Store OTP with expiry time (1 minute)
 
     // Send OTP to the user
     await sendOtp(email, otp);

@@ -12,18 +12,18 @@ import SkillAssessmentPage from "./SkillAssessmenPaget";
 import RoadmapPage from "./RoadmapPage";
 import AISetup from "./aiInterview/AISetup";
 import AIinterview from "./aiInterview/AIinterview";
-import { useSelector } from "react-redux";
-import { RootState } from "@/store";
+
 import SetupFriendInterview from "./friendInterviewSession/SetupFriendInterview";
 import WaitingRoom from "./friendInterviewSession/WaitingRoom";
 import Interview from "./friendInterviewSession/Interview";
 import FeedBackUI from "./aiInterview/FeedBackUI";
+import PeerSetup from "./peerInterview/PeerSetup";
+import SelectRole from "./peerInterview/SelectRole";
 
 const Dashboard = () => {
   const location = useLocation();
-  const { roomId } = useSelector((state: RootState) => state.interview);
+
   const isAIInterviewPage = location.pathname === `/dashboard/ai-interview`;
-  const isInterviewPage = location.pathname === `/dashboard/interview`;
 
   return (
     <div className="flex h-screen overflow-auto bg-gray-100">
@@ -107,6 +107,22 @@ const Dashboard = () => {
             element={
               <DashboardPrivateRoute>
                 <Interview />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="peer-setup"
+            element={
+              <DashboardPrivateRoute>
+                <SelectRole />
+              </DashboardPrivateRoute>
+            }
+          />
+          <Route
+            path="peer-matching"
+            element={
+              <DashboardPrivateRoute>
+                <PeerSetup />
               </DashboardPrivateRoute>
             }
           />

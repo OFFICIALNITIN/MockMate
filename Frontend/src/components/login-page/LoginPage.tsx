@@ -69,8 +69,8 @@ const LoginPage = () => {
             College: response?.data?.user?.college,
             Year: response?.data?.user?.year,
             Branch: response?.data?.user?.branch,
-            RoleName: response?.data?.user?.roleName,
-            RoleId: response?.data?.user?._id,
+            RoleName: response?.data?.user?.role?.roleName,
+            RoleId: response?.data?.user?.role?._id,
             Skills: response?.data?.user?.skills,
             SkillCount: response?.data?.user?.skillCount,
             ProfileImage: response?.data?.user?.profileImage,
@@ -79,7 +79,7 @@ const LoginPage = () => {
       }
 
       toast({
-        description: "LogIn success 🎉",
+        description: "LoggedIn Successfully 🎉",
         className: "bg-green-600 text-white font-semibold",
       });
       setTimeout(() => {

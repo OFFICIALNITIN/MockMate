@@ -6,6 +6,7 @@ import usersReducer from "./features/user/userSlice";
 import roadmapReducer from "./features/roadmap/roadmapSlice";
 import interviewReducer from "./features/interview/interviewSlice";
 import aiInterviewReducer from "./features/interview/interviewAI";
+import interviewRequestsReducer from "./features/peerInterview/interviewRequestsSlice.ts";
 import storage from "redux-persist/lib/storage";
 import { persistReducer } from "redux-persist";
 import { useDispatch } from "react-redux";
@@ -32,6 +33,7 @@ const rootReducer = combineReducers({
   roadmap: roadmapReducer,
   interview: interviewReducer,
   aiInterview: aiInterviewReducer,
+  interviewRequests: interviewRequestsReducer,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);

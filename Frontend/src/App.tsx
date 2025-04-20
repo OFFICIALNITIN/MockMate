@@ -12,8 +12,6 @@ import Dashboard from "./pages/Dashboard";
 import PrivateRoute from "./components/PrivateRoute";
 import { Toaster } from "@/components/ui/toaster";
 import { bouncy } from "ldrs";
-import { useSelector } from "react-redux";
-import { RootState } from "./store";
 
 bouncy.register();
 

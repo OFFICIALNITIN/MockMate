@@ -39,6 +39,10 @@ import {
   XCircle,
 } from "lucide-react";
 import VideoCall from "./VideoCall";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "@/store";
+import { moveNextQuestion, movePreviousQuestion } from "@/features/interview/interviewAI";
+import { Room, RoomEvent } from "livekit-client";
 
 interface Props {
   sessionId: string;
@@ -46,9 +50,14 @@ interface Props {
 }
 
 const InterviewerPanel = ({ sessionId, role }: Props) => {
-  const [videoEnabled, setVideoEnabled] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [videoEnabled, setVideoEnabled] = useState(
+    true
+  );
+  const [audioEnabled, setAudioEnabled] = useState(true);
   const [showAnswers, setShowAnswers] = useState(true);
+  const [candidateAnswers, setCandidateAnswers] = useState<{
+    [key: number]: string;
+  }>({});
   const [notes, setNotes] = useState("");
   const [evaluationPoints, setEvaluationPoints] = useState({
     technicalAccuracy: false,
@@ -56,7 +65,17 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
     problemSolving: false,
     depthOfKnowledge: false,
   });
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [room, setRoom] = useState<Room | null>(null);
+ 
+  const { questions, currentQuestionIndex} = useSelector((state: RootState) => state.aiInterview);
+
+  const toggleCamera = () => setVideoEnabled((v) => !v);
+const toggleMic = () => setAudioEnabled((a) => !a);
+ 
+
+ console.log(questions)
+
+ console.log(candidateAnswers)
 
   const mockQuestions = [
     {
@@ -143,9 +162,54 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
     },
   ];
 
+  const handleRoomReady = (r: Room) => {
+    setRoom(r);
+  
+    // Setup data listener
+    r.on(RoomEvent.DataReceived, (payload, participant) => {
+      try {
+        const decoder = new TextDecoder();
+        const textData = decoder.decode(payload);
+        const data = JSON.parse(textData);
+  
+        if (data.type === "answer") {
+          console.log("Received answer:", data.payload);
+          // Update your state here to show the answer
+          setCandidateAnswers(prev => ({
+            ...prev,
+            [data.payload.index]: data.payload.answer
+          }));
+        }
+      } catch (err) {
+        console.error("Error parsing data:", err);
+      }
+    });
+  
+    // Send first question
+    if (role === "interviewer" && questions.length > 0) {
+      const firstQuestion = questions[currentQuestionIndex];
+      const messageData = {
+        type: "question",
+        payload: {
+          question: firstQuestion.question,
+          index: currentQuestionIndex,
+          total: questions.length,
+          topic: firstQuestion.type,
+          difficulty: firstQuestion.difficulty,
+        },
+      };
+      const encoder = new TextEncoder();
+      const data = encoder.encode(JSON.stringify(messageData));
+      r.localParticipant.publishData(data, { reliable: true });
+    }
+  };
+
+  const dispatch = useDispatch();
+
   const handleNextQuestion = () => {
-    if (currentQuestionIndex < mockQuestions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    if (currentQuestionIndex < questions.length - 1) {
+      dispatch(moveNextQuestion());
+      
       setNotes("");
       setEvaluationPoints({
         technicalAccuracy: false,
@@ -153,12 +217,34 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
         problemSolving: false,
         depthOfKnowledge: false,
       });
+
+      // Send next question to interviewee
+      const nextQuestion = questions[currentQuestionIndex + 1];
+      if (room && role === "interviewer") {
+        const messageData = {
+          type: "question",
+          payload: {
+            question: nextQuestion.question,
+            index: currentQuestionIndex + 1,
+            total: questions.length,
+            topic: nextQuestion?.type,
+            difficulty: nextQuestion.difficulty,
+           
+          },
+        };
+        const encoder = new TextEncoder();
+        const data = encoder.encode(JSON.stringify(messageData));
+        room.localParticipant.publishData(data, { reliable: true });
+      }
     }
   };
+
+ 
 
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
+      dispatch(movePreviousQuestion());
+      
       setNotes("");
       setEvaluationPoints({
         technicalAccuracy: false,
@@ -166,10 +252,28 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
         problemSolving: false,
         depthOfKnowledge: false,
       });
+
+      // Send previous question to interviewee
+      const prevQuestion = questions[currentQuestionIndex - 1];
+      if (room && role === "interviewer") {
+        const messageData = {
+          type: "question",
+          payload: {
+            question: prevQuestion.question,
+            index: currentQuestionIndex - 1,
+            total: questions.length,
+            topic: prevQuestion?.type,
+            difficulty: prevQuestion.difficulty,
+          },
+        };
+        const encoder = new TextEncoder();
+        const data = encoder.encode(JSON.stringify(messageData));
+        room.localParticipant.publishData(data, { reliable: true });
+      }
     }
   };
 
-  const currentQuestion = mockQuestions[currentQuestionIndex];
+  const currentQuestion = questions[currentQuestionIndex];
   return (
     <div>
       <div className="p-6">
@@ -183,7 +287,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                     variant="outline"
                     size="icon"
                     className={videoEnabled ? "bg-blue-100" : ""}
-                    onClick={() => setVideoEnabled(!videoEnabled)}
+                    onClick={toggleCamera}
                   >
                     {videoEnabled ? (
                       <Video className="h-4 w-4" />
@@ -195,7 +299,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                     variant="outline"
                     size="icon"
                     className={audioEnabled ? "bg-blue-100" : ""}
-                    onClick={() => setAudioEnabled(!audioEnabled)}
+                    onClick={toggleMic}
                   >
                     {audioEnabled ? (
                       <Mic className="h-4 w-4" />
@@ -231,7 +335,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                     <div className="bg-white p-4 rounded-lg border shadow-sm">
                       <div className="flex items-center justify-between mb-2">
                         <Badge variant="secondary">
-                          {currentQuestion.category}
+                          {currentQuestion?.type}
                         </Badge>
                         <Badge
                           className={
@@ -242,7 +346,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                               : "bg-red-100 text-red-800"
                           }
                         >
-                          {currentQuestion.difficulty}
+                          {currentQuestion?.difficulty}
                         </Badge>
                       </div>
                       <h3 className="text-lg font-medium mb-2">
@@ -250,7 +354,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                       </h3>
                       <div className="p-3 bg-blue-50 rounded-md border border-blue-100 mb-4">
                         <p className="text-gray-800">
-                          {currentQuestion.question}
+                          {currentQuestion?.question}
                         </p>
                       </div>
 
@@ -279,7 +383,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                         {showAnswers ? (
                           <div className="p-3 bg-green-50 rounded-md border border-green-100">
                             <p className="text-gray-800">
-                              {currentQuestion.answer}
+                              {currentQuestion?.expectedAnswer}
                             </p>
                           </div>
                         ) : (
@@ -319,7 +423,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                           </AccordionTrigger>
                           <AccordionContent>
                             <p className="text-gray-700">
-                              {currentQuestion.followUp}
+                              {currentQuestion.followUpQuestion}
                             </p>
                           </AccordionContent>
                         </AccordionItem>
@@ -350,9 +454,9 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                 </TabsContent>
                 <TabsContent value="all" className="p-4">
                   <div className="space-y-2 max-h-[500px] overflow-y-auto">
-                    {mockQuestions.map((q, index) => (
+                    {questions.map((q, index) => (
                       <div
-                        key={q.id}
+                        key={index}
                         className={`p-3 rounded-md cursor-pointer border ${
                           index === currentQuestionIndex
                             ? "bg-blue-50 border-blue-200"
@@ -362,7 +466,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                       >
                         <div className="flex items-center justify-between mb-1">
                           <Badge variant="outline" className="text-xs">
-                            {q.category}
+                            {q.type}
                           </Badge>
                           <Badge
                             className={
@@ -454,7 +558,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
               <CardTitle>Evaluation & Notes</CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-4">
-              <div className="bg-black h-40 rounded-md flex items-center justify-center text-white mb-4">
+              <div className="bg-black h-auto gap-4 rounded-md flex flex-col  text-white mb-4">
                 {/* {videoEnabled ? (
                   <div className="text-center">
                   <Video className="h-8 w-8 mx-auto mb-2" />
@@ -466,109 +570,16 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                     <p>Video is disabled</p>
                     </div>
                     )} */}
-                <VideoCall sessionId={sessionId} role={role} />
+                <VideoCall sessionId={sessionId} role={role} onRoomReady={handleRoomReady} videoEnabled={videoEnabled} audioEnabled={audioEnabled} />
               </div>
 
-              <div className="space-y-3">
-                <h3 className="font-medium">Evaluation Criteria</h3>
-                <div className="space-y-2">
-                  <div className="flex items-center">
-                    <Checkbox
-                      id="technical"
-                      checked={evaluationPoints.technicalAccuracy}
-                      onCheckedChange={(checked) =>
-                        setEvaluationPoints({
-                          ...evaluationPoints,
-                          technicalAccuracy: checked as boolean,
-                        })
-                      }
-                    />
-                    <Label htmlFor="technical" className="ml-2">
-                      Technical Accuracy
-                    </Label>
-                  </div>
-                  <div className="flex items-center">
-                    <Checkbox
-                      id="communication"
-                      checked={evaluationPoints.communicationClarity}
-                      onCheckedChange={(checked) =>
-                        setEvaluationPoints({
-                          ...evaluationPoints,
-                          communicationClarity: checked as boolean,
-                        })
-                      }
-                    />
-                    <Label htmlFor="communication" className="ml-2">
-                      Communication Clarity
-                    </Label>
-                  </div>
-                  <div className="flex items-center">
-                    <Checkbox
-                      id="problem-solving"
-                      checked={evaluationPoints.problemSolving}
-                      onCheckedChange={(checked) =>
-                        setEvaluationPoints({
-                          ...evaluationPoints,
-                          problemSolving: checked as boolean,
-                        })
-                      }
-                    />
-                    <Label htmlFor="problem-solving" className="ml-2">
-                      Problem-Solving Approach
-                    </Label>
-                  </div>
-                  <div className="flex items-center">
-                    <Checkbox
-                      id="knowledge"
-                      checked={evaluationPoints.depthOfKnowledge}
-                      onCheckedChange={(checked) =>
-                        setEvaluationPoints({
-                          ...evaluationPoints,
-                          depthOfKnowledge: checked as boolean,
-                        })
-                      }
-                    />
-                    <Label htmlFor="knowledge" className="ml-2">
-                      Depth of Knowledge
-                    </Label>
-                  </div>
-                </div>
-              </div>
+              
 
-              <div className="space-y-2">
-                <h3 className="font-medium">Interviewer Notes</h3>
-                <Textarea
-                  placeholder="Add your notes about the candidate's response..."
-                  className="min-h-[120px]"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </div>
+             
 
-              <div className="flex space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center"
-                >
-                  <ThumbsUp className="h-4 w-4 mr-2" />
-                  Strong Answer
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center"
-                >
-                  <ThumbsDown className="h-4 w-4 mr-2" />
-                  Weak Answer
-                </Button>
-              </div>
+              
             </CardContent>
             <CardFooter className="border-t p-4 flex justify-between">
-              <Button variant="outline" className="flex items-center">
-                <AlertCircle className="h-4 w-4 mr-2" />
-                Flag for Review
-              </Button>
               <Button className="flex items-center">
                 <Save className="h-4 w-4 mr-2" />
                 Save Evaluation
@@ -592,7 +603,7 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
           <CardContent className="p-4">
             <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[100px]">
               <p className="text-gray-500 italic">
-                The candidate's response will appear here...
+               {candidateAnswers[currentQuestionIndex] || 'The candidate has not responded yet'} 
               </p>
             </div>
           </CardContent>

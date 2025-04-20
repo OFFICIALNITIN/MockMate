@@ -7,7 +7,7 @@ interface Question {
   options: string[];
   correctAnswer: string;
   difficulty: string;
-  concept: string;
+  type: string;
 }
 
 interface Evaluation {
@@ -42,6 +42,7 @@ interface InterviewAIState {
   evaluations: Evaluation[];
   userResponse: UserResponse[];
   qaList: QA[];
+  skillId?:string
 }
 
 const initialState: InterviewAIState = {
@@ -71,6 +72,7 @@ export const fetchAIQuestions = createAsyncThunk(
       skillId,
       interviewType,
     });
+    console.log(res);
     return res.data.questions;
   }
 );
@@ -161,6 +163,15 @@ const interviewAISlice = createSlice({
       });
       state.currentQuestionIndex += 1;
     },
+    addSkill(state, action:{payload:{skillId:string}}){
+      state.skillId = action.payload.skillId
+    },
+    moveNextQuestion(state){
+      state.currentQuestionIndex += 1;
+    },
+    movePreviousQuestion(state){
+      state.currentQuestionIndex -= 1;
+    }
   },
 
   extraReducers(builder) {
@@ -203,5 +214,8 @@ export const {
   addUserResponse,
   submitAnswerAndMoveNext,
   addQAEntry,
+  addSkill,
+  moveNextQuestion,
+  movePreviousQuestion
 } = interviewAISlice.actions;
 export default interviewAISlice.reducer;
