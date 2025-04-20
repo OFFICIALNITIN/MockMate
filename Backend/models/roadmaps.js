@@ -20,12 +20,16 @@ const roadmapSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  topics: {  // New array of topics for each step
+  topics: {
     type: [{
       name: String,
       description: String,
       resources: [String],
-      order: Number
+      order: Number,
+      isCompleted: {  // Add this new field
+        type: Boolean,
+        default: false
+      }
     }],
     required: true
   },
