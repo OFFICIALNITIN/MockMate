@@ -33,6 +33,10 @@ const roadmapSchema = new mongoose.Schema({
     }],
     required: true
   },
+  progress: {
+    type: Number,
+    default: 0
+  },
   step_order: {
     type: Number,
     required: true

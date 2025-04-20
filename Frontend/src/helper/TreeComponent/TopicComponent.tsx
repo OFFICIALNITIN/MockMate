@@ -2,12 +2,12 @@ import { Progress } from "@/components/ui/progress";
 import { Handle, NodeProps, Position } from "@xyflow/react";
 import React from "react";
 
-const TopicComponent = ({ data: { label } }: NodeProps<{ label: string }>) => {
+const TopicComponent = ({ data: { label, progress } }: NodeProps<{ label: string }>) => {
   return (
     <div className="max-w-xl h-auto flex flex-row">
       <div className="w-full h-full flex flex-col items-center justify-center bg-blue-500 m-5 p-5 rounded-lg">
         <p className="text-white mb-2">{label}</p>
-        <Progress value={10} className="h-2" />
+        <Progress value={progress} className="h-2" />
       </div>
       <Handle
         type="source"

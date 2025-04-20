@@ -50,15 +50,45 @@ exports.getRoadmap = async (req, res) => {
 exports.updateProgress = async (req, res) => {
   try {
     const { role_id } = req.params;
-    console.log(role_id);
-    const { user_id, skill_id, status } = req.body;
+    const { user_id, skill_id, status, roadmap_id, topic_index } = req.body;
+    console.log(req.body)
+
+    // 1. Update or create user progress (existing behavior)
     const progress = await UserProgress.findOneAndUpdate(
       { user_id, role_id, skill_id },
       { status },
       { new: true, upsert: true }
     );
-    res.json(progress);
+
+    // 2. Update topic completion in the roadmap
+    const roadmap = await Roadmap.findById(roadmap_id);
+    if (!roadmap) {
+      return res.status(404).json({ message: "Roadmap not found" });
+    }
+
+    const index = parseInt(topic_index);
+    if (index < 0 || index >= roadmap.topics.length) {
+      return res.status(400).json({ message: "Invalid topic index" });
+    }
+
+    roadmap.topics[index].isCompleted = status;
+
+    // 3. Recalculate progress based on completed topics
+    const completedCount = roadmap.topics.filter(t => t.isCompleted).length;
+    roadmap.progress = Math.round((completedCount / roadmap.topics.length) * 100);
+
+    roadmap.updatedAt = Date.now();
+    await roadmap.save();
+
+    res.status(200).json({
+      message: "Progress updated successfully",
+      userProgress: progress,
+      roadmapProgress: roadmap.progress,
+      roadmap
+    });
+
   } catch (error) {
+    console.error("Error updating progress:", error);
     res.status(500).json({ message: "Error updating progress", error });
   }
 };

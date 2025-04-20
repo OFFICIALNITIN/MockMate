@@ -33,11 +33,18 @@ function buildNodes(roadmapSteps: RoadmapStep[]): Node[] {
     (a, b) => a.step_order - b.step_order
   );
 
+  console.log(sortedSteps)
+
   return sortedSteps.map((step) => ({
     id: step._id,
     data: {
       label: `${step.step_name} (${step.skill_id.skillName})`,
+      topics: step.topics,
       status: step.status,
+      step_description: step.step_description,
+      role_id: step.role_id,
+      skill_id: step.skill_id._id,
+      progress: step.progress,
     },
     position: { x: 0, y: 0 },
     type: "topics",
@@ -75,13 +82,15 @@ const RoadmapPage = () => {
     data: roadmapSteps,
     status,
     error,
+    
   } = useSelector((state: RootState) => state.roadmap);
 
   const { userId, roleId } = useSelector((state: RootState) => state.users);
 
-  console.log("UserId", userId, "RoleId", roleId);
+  console.log(roadmapSteps);
 
   const handleNodeClick = (node: LearningNode) => {
+    console.log(node)
     setSelectedNode(node);
     setSidebarOpen(true);
   };
@@ -97,6 +106,8 @@ const RoadmapPage = () => {
     if (status === "succeeded" && roadmapSteps.length > 0) {
       const newNodes = buildNodes(roadmapSteps);
       const newEdges = buildEdges(roadmapSteps);
+
+      console.log(newNodes)
 
       const { nodes: layoutedNodes, edges: layoutedEdges } =
         getLayoutedElements(newNodes, newEdges, "TB");
