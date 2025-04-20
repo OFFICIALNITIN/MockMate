@@ -139,8 +139,8 @@ const SetupProfile = () => {
       console.log(error);
       dispatch(updateUserFailure());
       toast({
-        description: "Profile updated successfully!",
-        className: "bg-green-600 text-white font-semibold",
+        description: "Something went wrong while updating profile!",
+        variant: "destructive",
       });
     }
   };

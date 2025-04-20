@@ -6,7 +6,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { fetchToken } from "@/features/interview/interviewSlice";
-import { RootState, AppDispatch } from "@/store";
+import { getUserSkills } from "@/features/user/userAPI";
+import { AppDispatch, RootState } from "@/store";
 import { useEffect, useState } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -15,11 +16,11 @@ import { Link, useNavigate } from "react-router-dom";
 const AISetup = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const [skill, setSkill] = useState("");
+  const [skill, setSkill] = useState([]);
+  const [userSkills, setUserSkills] = useState([]);
 
-  const { skills } = useSelector((state: RootState) => state.users);
-
-  console.log(skills);
+  const { userId } = useSelector((state: RootState) => state.users);
+  console.log(userId);
 
   const handleStartInterview = async () => {
     const action = await dispatch(fetchToken(`room-${Date.now()}`));
@@ -28,6 +29,23 @@ const AISetup = () => {
       navigate(`/dashboard/ai-interview?skillId=${skill}`);
     }
   };
+
+  useEffect(() => {
+    const fetch = async () => {
+      try {
+        if (!userId) return;
+        const res = await getUserSkills(userId);
+        setUserSkills(res.skills);
+      } catch (error) {
+        console.error(error);
+        throw new Error("Can't fetch user skills");
+      }
+    };
+
+    fetch();
+  }, [userId]);
+
+  console.log(userSkills);
 
   return (
     <div className="max-w-6xl w-full mx-auto p-6">
@@ -65,7 +83,7 @@ const AISetup = () => {
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
-            {skills.map((skill) => (
+            {userSkills.map((skill) => (
               <SelectItem key={skill?.skillId} value={skill.skillId}>
                 {skill.skillName}
               </SelectItem>

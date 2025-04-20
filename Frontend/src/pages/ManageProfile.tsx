@@ -40,9 +40,9 @@ import {
   updateUserSkills,
 } from "@/features/user/userSlice";
 
-import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, CircleXIcon } from "lucide-react";
+import Loading from "@/components/loading/Loading";
 
 const profileSchema = z.object({
   fullName: z.string().min(5, "Full name must be at least 5 characters long"),
@@ -83,7 +83,14 @@ const ManageProfile = () => {
     profileImage,
   } = useSelector((state: RootState) => state.users);
 
-  console.log(loading);
+  console.log(
+    username,
+    userId,
+    gender,
+    year,
+    college,
+    branch,
+    profileImage);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -251,9 +258,7 @@ const ManageProfile = () => {
   return (
     <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
       {loading ? (
-        <div className="flex items-center justify-center h-screen">
-          <l-bouncy size="60" speed="1.5" color="blue"></l-bouncy>
-        </div>
+        <Loading />
       ) : (
         <>
           <h1 className="text-3xl font-semibold mb-6">Manage profile</h1>

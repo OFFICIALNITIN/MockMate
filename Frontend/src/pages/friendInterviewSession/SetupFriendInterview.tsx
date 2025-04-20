@@ -8,9 +8,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RootState } from "@/store";
+import { addSkill } from "@/features/interview/interviewAI";
+import { getUserSkills } from "@/features/user/userAPI";
+import { RootState, useAppDispatch } from "@/store";
 import { Check, Copy, UserCircle, UserCircle2Icon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
@@ -18,14 +20,17 @@ import { v4 as uuidv4 } from "uuid";
 const SetupFriendInterview = () => {
   const [role, setRole] = useState<"interviewer" | "interviewee" | null>(null);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [userSkills, setUserSkills] = useState([]);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [friendLink, setFriendLink] = useState("");
-  const { username } = useSelector((state: RootState) => state.users);
+  const { username , userId} = useSelector((state: RootState) => state.users);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch()
 
   const handleGenerateLink = () => {
     const sessionId = uuidv4();
-    const link = `${window.location.origin}/dashboard/interview?sessionId=${sessionId}&role=interviewee`;
+    const link = `${window.location.origin}/dashboard/interview?sessionId=${sessionId}&skillId=${selectedSkill}&role=interviewer`;
     setInviteLink(link);
   };
 
@@ -40,38 +45,66 @@ const SetupFriendInterview = () => {
   const handleJoinInterview = () => {
     if (!role) return alert("Please select a role!");
 
-    if (role === "interviewee") {
+    if (role === "interviewer") {
       // extract sessionId and peerId from pasted link
       const url = new URL(friendLink);
       const sessionId = url.searchParams.get("sessionId");
+      const skillId  = url.searchParams.get("skillId");
 
       console.log(username);
 
-      if (!sessionId) {
+      if (!sessionId || !skillId) {
         return alert("Invalid invite link!");
       }
 
       navigate(
-        `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewee&participantName=${encodeURIComponent(
-          "interviewee"
+        `/dashboard/waiting-room?sessionId=${sessionId}&skillId=${skillId}&role=interviewer&participantName=${encodeURIComponent(
+          "interviewer"
         )}`
       );
     } else {
-      // interviewer: already generated sessionId and peerId
+      // interviewee: already generated sessionId and peerId
       console.log(username);
       if (!inviteLink) {
         return alert("Please generate an invite link!");
       }
 
       const url = new URL(inviteLink);
-      const sessionId = url.searchParams.get("sessionId"); // gets the ID after /interview/
+      const sessionId = url.searchParams.get("sessionId");
+      const skillId  = url.searchParams.get("skillId");
+      // gets the ID after /interview/
 
       navigate(
-        `/dashboard/waiting-room?sessionId=${sessionId}&role=interviewer&participantName=${encodeURIComponent(
-          "interviewer"
+        `/dashboard/waiting-room?sessionId=${sessionId}&skillId=${skillId}&role=interviewee&participantName=${encodeURIComponent(
+          "interviewee"
         )}`
       );
     }
+  };
+
+  useEffect(() => {
+    const fetch = async () => {
+      if (!userId) return;
+      try {
+        const res = await getUserSkills(userId);
+        setUserSkills(res.skills);;
+        console.log(res);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    
+    if(role === "interviewee"){
+
+      fetch();
+    }
+  }, [userId,role]);
+
+  console.log(selectedSkill)
+
+  const handleAddSkill = (value: string) => {
+    setSelectedSkill(value);
+    dispatch(addSkill({ skillId: value }));
   };
 
   return (
@@ -127,35 +160,25 @@ const SetupFriendInterview = () => {
         <div className=" bg-white w-full h-auto p-7 border-2 border-gray-200 rounded-xl mt-6">
           <h2 className="text-2xl font-semibold">Interview Details</h2>
           <p className="text-gray-500 mb-5">
-            Select the job role and skill for the interview
+            Select skill for the interview
           </p>
 
-          <div className="mb-4">
-            <Label className="block font-medium mb-1">Select Role</Label>
-          </div>
-          <Select
-          //  onValueChange={setRole} value={role}
-          >
-            <SelectTrigger className="w-full border p-2 rounded-md mb-5">
-              <SelectValue placeholder="Select" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="dsa">DSA</SelectItem>
-            </SelectContent>
-          </Select>
 
           <div className="mb-4">
             <Label className="block font-medium mb-1">Select skill</Label>
           </div>
           <Select
-          //  onValueChange={setRole} value={role}
+            onValueChange={handleAddSkill}
+            value={selectedSkill || "Select skill"}
           >
             <SelectTrigger className="w-full border p-2 rounded-md">
-              <SelectValue placeholder="Select" />
+              <SelectValue placeholder="Select Skill" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="dsa">DSA</SelectItem>
-            </SelectContent>
+            {userSkills.map((skill) => (
+              <SelectContent>
+                <SelectItem value={skill?.skillId}>{skill?.skillName}</SelectItem>
+              </SelectContent>
+            ))}
           </Select>
         </div>
       )}
@@ -165,7 +188,7 @@ const SetupFriendInterview = () => {
         <p className="text-gray-500 mb-4">
           Either generate an invite link or paste one received from a friend.
         </p>
-        {role == "interviewer" && (
+        {role == "interviewee" && (
           <>
             <Button
               onClick={handleGenerateLink}
@@ -192,7 +215,7 @@ const SetupFriendInterview = () => {
           </>
         )}
 
-        {role === "interviewee" && (
+        {role === "interviewer" && (
           <>
             <Label className="block font-medium mb-1">Paste Invite Link</Label>
             <Input

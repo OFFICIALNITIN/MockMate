@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,8 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Mic,
   MicOff,
-  Video,
-  VideoOff,
   Clock,
   Send,
   Code,
@@ -26,8 +24,11 @@ import {
   Loader2,
   CheckCircle,
   AlertCircle,
+  Video,
+  VideoOff,
 } from "lucide-react";
 import VideoCall from "./VideoCall";
+import { Room, RoomEvent } from "livekit-client";
 
 interface Props {
   sessionId: string;
@@ -37,8 +38,19 @@ interface Props {
 const IntervieweePanel = ({ sessionId, role }: Props) => {
   console.log(sessionId);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [videoEnabled, setVideoEnabled] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [videoEnabled, setVideoEnabled] = useState(
+      true
+    );
+    const [audioEnabled, setAudioEnabled] = useState(true);
+  interface Question {
+    question: string;
+    index: number;
+    total: number;
+    topic: string;
+    difficulty: string;
+  }
+
+  const [receivedQuestion, setReceivedQuestion] = useState<Question | null>(null);
   const [answerMode, setAnswerMode] = useState<"text" | "code" | "voice">(
     "text"
   );
@@ -47,6 +59,32 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
   const [submittedAnswers, setSubmittedAnswers] = useState<{
     [key: number]: string;
   }>({});
+    const recognitionRef = useRef<any>(null);
+    const [room, setRoom] = useState<Room | null>(null);
+
+  const [isRecording, setIsRecording] = useState(false);
+
+  const toggleCamera = () => setVideoEnabled((v) => !v);
+const toggleMic = () => setAudioEnabled((a) => !a);
+
+const handleRoomReady = (room: Room) => {
+  setRoom(room);
+
+  if (role.toLowerCase() === "interviewee") {
+    room.on(RoomEvent.DataReceived, (payload) => {
+      try {
+        const decoded = new TextDecoder().decode(payload);
+        const data = JSON.parse(decoded);
+        if (data.type === "question") {
+          console.log("Received question from interviewer:", data.payload);
+          setReceivedQuestion(data.payload);
+        }
+      } catch (err) {
+        console.error("Error parsing data message", err);
+      }
+    });
+  }
+};
 
   const mockQuestions = [
     {
@@ -88,26 +126,90 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
     },
   ];
 
+  const startVoiceRecognition = () => {
+    const recognition = new (window.SpeechRecognition ||
+      window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+
+    recognition.onresult = (event: any) => {
+      console.log(event);
+      const transcript = event.results[0][0].transcript;
+      console.log(transcript);
+      setAnswer(transcript);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+      
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Speech Recognition Error: ", event.error);
+      setIsRecording(false);
+    };
+
+    recognition.start();
+    recognitionRef.current = recognition;
+    setIsRecording(true);
+  };
+
+  const toggleVoiceInput = () => {
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop(); // Stop the current recognition session
+    } else {
+      startVoiceRecognition();
+    }
+  }
+
+  console.log(isRecording)
+
+  
+
+ 
+
   const handleSubmitAnswer = () => {
     if (!answer.trim()) return;
-
+  
     setIsSubmitting(true);
-
-    // Simulate submission delay
-    setTimeout(() => {
-      setSubmittedAnswers({
-        ...submittedAnswers,
-        [currentQuestionIndex]: answer,
-      });
-
-      // Move to next question if available
-      if (currentQuestionIndex < mockQuestions.length - 1) {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
-        setAnswer("");
-      }
-
-      setIsSubmitting(false);
-    }, 1000);
+  
+    if (room && role === "interviewee") {
+      const payload = {
+        type: "answer",
+        payload: {
+          question: receivedQuestion?.question,
+          index: receivedQuestion?.index,
+          answer: answer,
+          timestamp: new Date().toISOString()
+        },
+      };
+  
+      // Send through LiveKit
+      const encoder = new TextEncoder();
+      const data = encoder.encode(JSON.stringify(payload));
+      
+      room.localParticipant.publishData(data, { reliable: true })
+        .then(() => {
+          setSubmittedAnswers({
+            ...submittedAnswers,
+            [currentQuestionIndex]: answer,
+          });
+          setIsSubmitting(false);
+        })
+        .catch((error) => {
+          console.error("Failed to send answer:", error);
+          setIsSubmitting(false);
+        });
+    } else {
+      // Fallback for testing
+      setTimeout(() => {
+        setSubmittedAnswers({
+          ...submittedAnswers,
+          [currentQuestionIndex]: answer,
+        });
+        setIsSubmitting(false);
+      }, 1000);
+    }
   };
 
   const handleSkipQuestion = () => {
@@ -125,18 +227,43 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
     <div className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left Panel - Interviewer Video */}
-        <Card className="shadow-md">
-          <CardHeader className="bg-gray-100 border-b">
+        <Card className="shadow-md ">
+          <CardHeader className="bg-gray-100 border-b flex flex-row items-center justify-between">
             <CardTitle>Interviewer</CardTitle>
+
+            <Button
+                    variant="outline"
+                    size="icon"
+                    className={videoEnabled ? "bg-blue-100" : ""}
+                    onClick={toggleCamera}
+                  >
+                    {videoEnabled ? (
+                      <Video className="h-4 w-4" />
+                    ) : (
+                      <VideoOff className="h-4 w-4" />
+                    )}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className={audioEnabled ? "bg-blue-100" : ""}
+                    onClick={toggleMic}
+                  >
+                    {audioEnabled ? (
+                      <Mic className="h-4 w-4" />
+                    ) : (
+                      <MicOff className="h-4 w-4" />
+                    )}
+                  </Button>
           </CardHeader>
           <CardContent className="p-4">
-            <div className="bg-black w-full h-48 rounded-md flex items-center justify-center text-white">
+            <div className="bg-black w h-auto rounded-md flex items-center justify-center text-white">
               {/* <div className="text-center">
                 <VideoOff className="h-8 w-8 mx-auto mb-2" />
                 <p>Video unavailable</p>
               </div> */}
-              <VideoCall sessionId={sessionId} role={role} />
-            </div>
+              <VideoCall sessionId={sessionId} role={role} onRoomReady={handleRoomReady} videoEnabled={videoEnabled} audioEnabled={audioEnabled} />
+            </div>  
           </CardContent>
         </Card>
 
@@ -164,30 +291,17 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
                 </Badge>
               </div>
 
-              <div className="flex items-center space-x-2">
-                <Clock className="h-4 w-4 text-gray-500" />
-                <span className="text-sm text-gray-500">
-                  Estimated time: {currentQuestion.timeEstimate} minutes
-                </span>
-              </div>
 
               <div className="space-y-1">
                 <div className="text-sm font-medium">Questions Answered:</div>
                 <div className="flex space-x-1">
-                  {mockQuestions.map((_, index) => (
+                 
                     <div
-                      key={index}
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${
-                        submittedAnswers[index] !== undefined
-                          ? "bg-green-100 text-green-800 border border-green-300"
-                          : index === currentQuestionIndex
-                          ? "bg-blue-100 text-blue-800 border border-blue-300"
-                          : "bg-gray-100 text-gray-400 border border-gray-200"
-                      }`}
+                      
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs bg-blue-100 text-blue-800 border border-blue-300 `}
                     >
-                      {index + 1}
+                      {(receivedQuestion?.index ?? 0) + 1}
                     </div>
-                  ))}
                 </div>
               </div>
 
@@ -210,14 +324,14 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
         <CardHeader className="bg-gray-100 border-b">
           <CardTitle className="flex items-center justify-between">
             <span>Current Question</span>
-            <Badge variant="secondary">{currentQuestion.category}</Badge>
+
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           <div className="space-y-6">
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
               <h3 className="text-lg font-medium mb-2">Question:</h3>
-              <p className="text-gray-800">{currentQuestion.question}</p>
+              <p className="text-gray-800">{receivedQuestion?.question || currentQuestion.question}</p>
             </div>
 
             {hasAnsweredCurrent ? (
@@ -256,7 +370,7 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
                   <Button
                     variant={answerMode === "voice" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setAnswerMode("voice")}
+                    onClick={toggleVoiceInput}
                     className="flex items-center"
                     disabled={!audioEnabled}
                   >
@@ -265,9 +379,9 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
                   </Button>
                 </div>
 
-                {answerMode === "voice" ? (
+                {isRecording ? (
                   <div className="border rounded-md p-6 min-h-[150px] flex items-center justify-center">
-                    {audioEnabled ? (
+                    {isRecording ? (
                       <div className="text-center">
                         <div className="flex justify-center space-x-1 mb-3">
                           <div className="w-1 h-8 bg-blue-500 animate-pulse rounded-full"></div>

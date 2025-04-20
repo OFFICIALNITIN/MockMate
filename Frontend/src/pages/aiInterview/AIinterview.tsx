@@ -15,6 +15,7 @@ import {
   toNextQuestion,
 } from "@/features/interview/interviewAI";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "@/hooks/use-toast";
 
 const AIinterview = () => {
   const { token, roomId } = useSelector((state: RootState) => state.interview);
@@ -45,6 +46,7 @@ const AIinterview = () => {
   const [input, setInput] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const dispatch = useAppDispatch();
+  const recognitionRef = useRef<any>(null);
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -77,6 +79,7 @@ const AIinterview = () => {
     setInput("");
 
     const nextQ = questions[currentQuestionIndex + 1];
+
     if (nextQ) {
       setTimeout(() => {
         const aiMessage = {
@@ -88,6 +91,20 @@ const AIinterview = () => {
           sender: "AI",
         };
         setMessages((prev) => [...prev, aiMessage]);
+        dispatch(toNextQuestion());
+      }, 1000);
+    } else {
+      // No more questions – show end message
+      setTimeout(() => {
+        const endMessage = {
+          text: "🎉 Thank you! You've completed the AI interview. You may now finish or review your responses.",
+          time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          sender: "AI",
+        };
+        setMessages((prev) => [...prev, endMessage]);
       }, 1000);
     }
   };
@@ -108,6 +125,7 @@ const AIinterview = () => {
 
     recognition.onend = () => {
       setIsRecording(false);
+      handleSend();
     };
 
     recognition.onerror = (event: any) => {
@@ -116,18 +134,14 @@ const AIinterview = () => {
     };
 
     recognition.start();
+    recognitionRef.current = recognition;
     setIsRecording(true);
   };
 
   const toggleVoiceInput = () => {
-    if (isRecording) {
-      const recognition = new (window.SpeechRecognition ||
-        window.webkitSpeechRecognition)();
-      recognition.stop();
-      setIsRecording(false);
-      handleSend();
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop(); // Stop the current recognition session
     } else {
-      console.log("toggle voice input");
       startVoiceRecognition();
     }
   };
@@ -169,9 +183,20 @@ const AIinterview = () => {
   };
 
   const finishInterview = () => {
-    if (!userId || !skillId) throw new Error("Something went wrong.");
-    dispatch(submitResponse({ userId, skillId }));
-    navigate("/dashboard/feedback");
+    try {
+      if (!userId || !skillId) throw new Error("Something went wrong.");
+      dispatch(submitResponse({ userId, skillId }));
+      navigate("/dashboard/feedback");
+      toast({
+        description: "Response submitted!",
+        className: "bg-green-600 text-white font-semibold",
+      });
+    } catch (error) {
+      toast({
+        description: "Something went wrong while submitting response.",
+        variant: "destructive",
+      });
+    }
   };
 
   useEffect(() => {
@@ -191,10 +216,8 @@ const AIinterview = () => {
     );
   }
 
-  console.log(isRecording);
-
   return (
-    <div className="h-screen w-full flex flex-col bg-gray-100">
+    <div className="h-screen w-full flex flex-col overflow-hidden bg-gray-100">
       {/* Navbar */}
       <div className="flex items-center justify-between p-4 border-b bg-white">
         <Button
@@ -234,7 +257,7 @@ const AIinterview = () => {
             <h3 className="text-md font-semibold">Interview Tips</h3>
             <ul className="text-sm text-black space-y-2 mt-2">
               <li>✅ Speak clearly and at a moderate pace</li>
-              <li>✅ Use the STAR method for behavioral questions</li>
+
               <li>✅ Maintain eye contact with the camera</li>
               <li>✅ Take a moment to think before answering</li>
             </ul>
@@ -242,9 +265,9 @@ const AIinterview = () => {
         </div>
 
         {/* Right Panel: Chat Messages */}
-        <div className="flex-1 flex flex-col bg-white p-4 rounded-lg shadow-md overflow-hidden">
+        <div className="flex-1 flex flex-col bg-white p-4 rounded-lg shadow-md max-h-[calc(100vh-120px)]">
           <div
-            className="flex-1 overflow-y-scroll space-y-4"
+            className="flex-1 space-y-4 overflow-y-scroll"
             ref={chatContainerRef}
           >
             {messages.map((msg, index) => (

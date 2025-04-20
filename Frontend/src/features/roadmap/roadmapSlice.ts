@@ -14,6 +14,7 @@ export interface RoadmapStep {
   step_order: number;
   status: string;
   score: number;
+  loading: boolean;
 }
 
 interface RoadmapState {

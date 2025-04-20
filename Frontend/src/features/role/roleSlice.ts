@@ -40,6 +40,7 @@ export const selectRole = createAsyncThunk(
       userId,
       roleId,
     });
+    console.log(response)
     return {
       roleId,
       skills: response.data.skills,

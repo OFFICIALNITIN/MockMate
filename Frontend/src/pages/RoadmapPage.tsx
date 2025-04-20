@@ -1,24 +1,23 @@
+import Loading from "@/components/loading/Loading";
+import Resources from "@/components/roadmap-resources/Resources";
 import { fetchRoadmap, RoadmapStep } from "@/features/roadmap/roadmapSlice";
 import { getLayoutedElements } from "@/helper/layoutGraph";
 import EdgeComponent from "@/helper/TreeComponent/EdgeComponent";
 import TopicComponent from "@/helper/TreeComponent/TopicComponent";
-import { initialEdges, initialNodes } from "@/helper/Workflow.constant";
 import { AppDispatch, RootState } from "@/store";
+import { motion, AnimatePresence } from "framer-motion";
+
 import {
   ReactFlow,
   Controls,
   Background,
-  applyNodeChanges,
-  applyEdgeChanges,
-  MiniMap,
   useNodesState,
   useEdgesState,
   Node,
   Edge,
-  MarkerType,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 const nodeTypes = {
@@ -68,6 +67,8 @@ function buildEdges(roadmapSteps: RoadmapStep[]): Edge[] {
 }
 
 const RoadmapPage = () => {
+  const [selectedNode, setSelectedNode] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
   const {
@@ -78,7 +79,12 @@ const RoadmapPage = () => {
 
   const { userId, roleId } = useSelector((state: RootState) => state.users);
 
-  console.log(roadmapSteps);
+  console.log("UserId", userId, "RoleId", roleId);
+
+  const handleNodeClick = (node: LearningNode) => {
+    setSelectedNode(node);
+    setSidebarOpen(true);
+  };
 
   useEffect(() => {
     dispatch(fetchRoadmap({ roleId: roleId, userId: userId }));
@@ -100,27 +106,24 @@ const RoadmapPage = () => {
     }
   }, [status, roadmapSteps]);
 
-  // useEffect(() => {
-  //   const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
-  //     ,
-  //     initialEdges,
-  //     "TB"
-  //   );
-
-  //   setNodes(layoutedNodes);
-  //   setEdges(layoutedEdges);
-  // }, [setNodes, setEdges]);
-
   if (status === "loading") {
-    return <div className="p-4">Loading...</div>;
+    return (
+      <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md">
+        <Loading />
+      </div>
+    );
   }
 
   if (status === "failed") {
-    return <div className="p-4 text-red-500">Error: {error}</div>;
+    return (
+      <div className="w-full mx-auto p-8 bg-blue-50 rounded-md shadow-md text-red-500">
+        Error: {error}
+      </div>
+    );
   }
 
   return (
-    <div className=" w-full min-h-screen bg-gray-50">
+    <div className="w-full mx-auto  bg-blue-50 rounded-md shadow-md overflow-hidden">
       <div style={{ height: "100%", backgroundColor: "rgb(74, 74, 74)" }}>
         <ReactFlow
           nodesDraggable={false}
@@ -131,11 +134,29 @@ const RoadmapPage = () => {
           fitView
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
+          onNodeClick={(event, node) => handleNodeClick(node)}
         >
           <Background />
           <Controls />
         </ReactFlow>
       </div>
+
+      {sidebarOpen && selectedNode && (
+        <AnimatePresence>
+          <motion.div
+            initial={{ x: 300, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 300, opacity: 0 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            className="absolute top-0 right-0 h-full w-80 bg-gray-800 shadow-xl border-l border-gray-700 overflow-auto"
+          >
+            <Resources
+              selectedNode={selectedNode}
+              setSidebarOpen={setSidebarOpen}
+            />
+          </motion.div>
+        </AnimatePresence>
+      )}
     </div>
   );
 };
