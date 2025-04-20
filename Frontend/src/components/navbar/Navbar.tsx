@@ -24,8 +24,8 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
       <aside className="flex items-center">
         <img src="mockMate_logo.png" alt="mockMate" className="w-36 h-auto" />
       </aside>
-      <nav className="absolute left-[30%]  hidden md:block">
-        <ul className="flex items-center p-2  gap-10 list-none cursor-pointer">
+      <nav className="absolute left-[55%]  hidden md:block">
+        <ul className="flex items-center p-2  gap-5 list-none cursor-pointer">
           <Link to="/">
             <li
               onClick={() => scrollToSection(homeRef)}
@@ -44,12 +44,12 @@ const Navbar = ({ homeRef, prepRef }: LandingPageProps) => {
               Features
             </a>
           </li>
-          <li
+          {/* <li
             className="flex flex-col px-8 py-3 justify-center border-2 rounded-3xl border-transparent
             w-auto h-auto transition ease-in hover:border-[#85BCFC] hover:bg-white hover:text-[#3E77EA]"
           >
             <a className="font-medium tracking-wider  text-lg mx-auto">About</a>
-          </li>
+          </li> */}
         </ul>
       </nav>
       <aside className=" absolute flex items-center right-[5%]">

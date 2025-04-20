@@ -7,22 +7,26 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { MutableRefObject } from "react";
+import { useNavigate } from "react-router-dom";
 
 const CardInfo = [
   {
     title: "Personalized Roadmap",
     description: '"Get a customized roadmap to master your skills."',
     img: "roadmap.jpeg",
+    link:"/dashboard/roadmap"
   },
   {
     title: "Personalized Interview",
-    description: '"AI-generated or peer-to-peer interviews."',
+    description: '"AI-generated  interviews."',
     img: "Interview.jpeg",
+    link:"/dashboard/ai-setup"
   },
   {
-    title: "Progress Tracking",
-    description: '"Track your preparation milestones effectively."',
+    title: "Friend to Friend",
+    description: '"Get personalized feedback from your peers."',
     img: "Premium.jpeg",
+    link:"/dashboard/setup-friendInterview"
   },
 ];
 
@@ -32,6 +36,8 @@ interface LandingPageProps {
 }
 
 const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
+
+  const navigate = useNavigate()
   return (
     <main>
       <Navbar homeRef={homeRef} prepRef={prepRef} />
@@ -88,6 +94,7 @@ const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
                     variant="default"
                     className="px-5 rounded-2xl bg-white font-semibold
                   text-black border-none hover:bg-white hover:text-[#4A97FD]"
+                  onClick={() => navigate(features.link)}
                   >
                     Try Now
                   </Button>

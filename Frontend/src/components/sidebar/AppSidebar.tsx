@@ -97,7 +97,7 @@ const AppSidebar = () => {
                 ],
                 menuKey: "mockInterview",
               },
-              { name: "Feedback & Analytics", icon: BarChart2 },
+              
               {
                 name: "Manage profile",
                 icon: User,

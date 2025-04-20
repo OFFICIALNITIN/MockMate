@@ -83,7 +83,7 @@ const MainContent = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-6">
+        {/* <div className="grid grid-cols-1 gap-6">
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-xl font-semibold mb-4">Upcoming Interviews</h2>
             <ul className="space-y-3">
@@ -102,7 +102,7 @@ const MainContent = () => {
               ))}
             </ul>
           </div>
-        </div>
+        </div> */}
       </div>
     </main>
   );
