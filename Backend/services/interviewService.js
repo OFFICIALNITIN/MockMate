@@ -139,10 +139,19 @@ const evaluateFullInterview = async (interviewData) => {
         },
         "detailedFeedback": [
           {
-            "question": "Question text",
-            "assessment": "Question-specific feedback",
-            "score": 0-100
-          }
+          detailedFeedback": [
+           {
+             "question": "Question text",
+             "userAnswer": "Answer user gave",
+             "correctAnswer": "Correct answer",
+             "score": 0-100,
+             "accuracy": "Assessment of this answer",
+             "improvementTips": ["tip1", "tip2"]
+             "assessment": "Question-specific feedback",
+             "score": 0-100
+           }
+         ],
+         "finalSuggestions": ["Overall tip 1", "Overall tip 2"]
         ]
       }
       
