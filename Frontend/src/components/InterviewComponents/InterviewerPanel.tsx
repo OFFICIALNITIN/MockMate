@@ -72,6 +72,8 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
     (state: RootState) => state.aiInterview
   );
 
+  console.log(questions);
+
   const toggleCamera = () => setVideoEnabled((v) => !v);
   const toggleMic = () => setAudioEnabled((a) => !a);
 
@@ -338,9 +340,9 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
                         </Badge>
                         <Badge
                           className={
-                            currentQuestion.difficulty === "Easy"
+                            currentQuestion?.difficulty === "Easy"
                               ? "bg-green-100 text-green-800"
-                              : currentQuestion.difficulty === "Medium"
+                              : currentQuestion?.difficulty === "Medium"
                               ? "bg-yellow-100 text-yellow-800"
                               : "bg-red-100 text-red-800"
                           }

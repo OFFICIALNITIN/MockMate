@@ -143,7 +143,9 @@ const SetupProfile = () => {
       // Update user profile in Redux
       dispatch(
         updateUserProfile({
+          UserId: user.userId,
           FullName: user.name,
+          Gender: gender,
           Username: user.username,
           College: college,
           Year: year,
@@ -408,7 +410,7 @@ const SetupProfile = () => {
                             </SelectItem>
                           ))
                         ) : (
-                          <SelectItem value="" disabled>
+                          <SelectItem value="loadingroles" disabled>
                             Loading roles...
                           </SelectItem>
                         )}

@@ -132,14 +132,18 @@ const userSlice = createSlice({
     },
 
     removeSkill(state, action: PayloadAction<string>) {
-      state.skills = state.skills ? state.skills.filter((skill) => skill !== action.payload) : [];
+      state.skills = state.skills
+        ? state.skills.filter((skill) => skill !== action.payload)
+        : [];
       state.skillCount = state.skills ? state.skills.length : 0;
     },
 
     updateUserProfile(
       state,
       action: PayloadAction<{
+        UserId: string;
         FullName: string;
+        Gender: string;
         Username: string;
         College: string;
         Year: string;
@@ -148,7 +152,9 @@ const userSlice = createSlice({
         email: string;
       }>
     ) {
+      state.userId = action.payload.UserId;
       state.name = action.payload.FullName;
+      state.gender = action.payload.Gender;
       state.username = action.payload.Username;
       state.college = action.payload.College;
       state.year = action.payload.Year;
