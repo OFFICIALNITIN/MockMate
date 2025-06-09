@@ -238,7 +238,7 @@ const UserSkillAssessment = () => {
   }
   return (
     <div className="w-full flex flex-col items-center justify-center bg-gray-100">
-      <div className="max-w-2xl w-full bg-white p-6 rounded-lg shadow-md">
+      <div className="max-w-6xl h-auto w-full bg-white p-6 rounded-lg shadow-md">
         <h1 className="text-xl font-bold text-center text-blue-600 mb-4">
           {skill} Assessment
         </h1>
@@ -262,25 +262,27 @@ const UserSkillAssessment = () => {
         <div className="space-y-4">
           {currentQuestion.options.map((option, index) => (
             <div
-              key={index}
-              onClick={() => handleOptionSelect(option)}
-              className={`p-3 border rounded-lg cursor-pointer transition ${
-                isOptionSelected(option)
-                  ? "bg-blue-100 border-blue-500"
-                  : "hover:bg-gray-100"
-              }`}
-            >
-              <Label className=" flex items-center cursor-pointer">
-                <input
-                  type="raodio"
-                  name="answer"
-                  value={option}
-                  checked={isOptionSelected(option)}
-                  readOnly
-                  className="focus-visible:ring-transparent focus-visible:outline-none focus-visible:border-none w-full bg-transparent mr-3 cursor-pointer"
-                />
-              </Label>
-            </div>
+            key={index}
+            onClick={() => handleOptionSelect(option)}
+            className={`w-full border rounded-lg cursor-pointer transition p-3 ${
+              isOptionSelected(option)
+                ? "bg-blue-100 border-blue-500"
+                : "hover:bg-gray-100"
+            }`}
+          >
+            <Label className="flex items-center space-x-2">
+              <input
+                type="radio"
+                name="answer"
+                value={option}
+                checked={isOptionSelected(option)}
+                readOnly
+                className="cursor-pointer"
+              />
+              <span className="flex-grow break-words">{option}</span>
+            </Label>
+          </div>
+          
           ))}
         </div>
         <div className="mt-6 flex justify-between">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Mic,
   MicOff,
-  Clock,
   Send,
   Code,
   PenTool,
@@ -38,10 +37,8 @@ interface Props {
 const IntervieweePanel = ({ sessionId, role }: Props) => {
   console.log(sessionId);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [videoEnabled, setVideoEnabled] = useState(
-      true
-    );
-    const [audioEnabled, setAudioEnabled] = useState(true);
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [audioEnabled, setAudioEnabled] = useState(true);
   interface Question {
     question: string;
     index: number;
@@ -50,7 +47,9 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
     difficulty: string;
   }
 
-  const [receivedQuestion, setReceivedQuestion] = useState<Question | null>(null);
+  const [receivedQuestion, setReceivedQuestion] = useState<Question | null>(
+    null
+  );
   const [answerMode, setAnswerMode] = useState<"text" | "code" | "voice">(
     "text"
   );
@@ -59,32 +58,32 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
   const [submittedAnswers, setSubmittedAnswers] = useState<{
     [key: number]: string;
   }>({});
-    const recognitionRef = useRef<any>(null);
-    const [room, setRoom] = useState<Room | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const [room, setRoom] = useState<Room | null>(null);
 
   const [isRecording, setIsRecording] = useState(false);
 
   const toggleCamera = () => setVideoEnabled((v) => !v);
-const toggleMic = () => setAudioEnabled((a) => !a);
+  const toggleMic = () => setAudioEnabled((a) => !a);
 
-const handleRoomReady = (room: Room) => {
-  setRoom(room);
+  const handleRoomReady = (room: Room) => {
+    setRoom(room);
 
-  if (role.toLowerCase() === "interviewee") {
-    room.on(RoomEvent.DataReceived, (payload) => {
-      try {
-        const decoded = new TextDecoder().decode(payload);
-        const data = JSON.parse(decoded);
-        if (data.type === "question") {
-          console.log("Received question from interviewer:", data.payload);
-          setReceivedQuestion(data.payload);
+    if (role.toLowerCase() === "interviewee") {
+      room.on(RoomEvent.DataReceived, (payload) => {
+        try {
+          const decoded = new TextDecoder().decode(payload);
+          const data = JSON.parse(decoded);
+          if (data.type === "question") {
+            console.log("Received question from interviewer:", data.payload);
+            setReceivedQuestion(data.payload);
+          }
+        } catch (err) {
+          console.error("Error parsing data message", err);
         }
-      } catch (err) {
-        console.error("Error parsing data message", err);
-      }
-    });
-  }
-};
+      });
+    }
+  };
 
   const mockQuestions = [
     {
@@ -141,7 +140,6 @@ const handleRoomReady = (room: Room) => {
 
     recognition.onend = () => {
       setIsRecording(false);
-      
     };
 
     recognition.onerror = (event: any) => {
@@ -160,19 +158,15 @@ const handleRoomReady = (room: Room) => {
     } else {
       startVoiceRecognition();
     }
-  }
+  };
 
-  console.log(isRecording)
-
-  
-
- 
+  console.log(isRecording);
 
   const handleSubmitAnswer = () => {
     if (!answer.trim()) return;
-  
+
     setIsSubmitting(true);
-  
+
     if (room && role === "interviewee") {
       const payload = {
         type: "answer",
@@ -180,15 +174,16 @@ const handleRoomReady = (room: Room) => {
           question: receivedQuestion?.question,
           index: receivedQuestion?.index,
           answer: answer,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         },
       };
-  
+
       // Send through LiveKit
       const encoder = new TextEncoder();
       const data = encoder.encode(JSON.stringify(payload));
-      
-      room.localParticipant.publishData(data, { reliable: true })
+
+      room.localParticipant
+        .publishData(data, { reliable: true })
         .then(() => {
           setSubmittedAnswers({
             ...submittedAnswers,
@@ -232,29 +227,29 @@ const handleRoomReady = (room: Room) => {
             <CardTitle>Interviewer</CardTitle>
 
             <Button
-                    variant="outline"
-                    size="icon"
-                    className={videoEnabled ? "bg-blue-100" : ""}
-                    onClick={toggleCamera}
-                  >
-                    {videoEnabled ? (
-                      <Video className="h-4 w-4" />
-                    ) : (
-                      <VideoOff className="h-4 w-4" />
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className={audioEnabled ? "bg-blue-100" : ""}
-                    onClick={toggleMic}
-                  >
-                    {audioEnabled ? (
-                      <Mic className="h-4 w-4" />
-                    ) : (
-                      <MicOff className="h-4 w-4" />
-                    )}
-                  </Button>
+              variant="outline"
+              size="icon"
+              className={videoEnabled ? "bg-blue-100" : ""}
+              onClick={toggleCamera}
+            >
+              {videoEnabled ? (
+                <Video className="h-4 w-4" />
+              ) : (
+                <VideoOff className="h-4 w-4" />
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className={audioEnabled ? "bg-blue-100" : ""}
+              onClick={toggleMic}
+            >
+              {audioEnabled ? (
+                <Mic className="h-4 w-4" />
+              ) : (
+                <MicOff className="h-4 w-4" />
+              )}
+            </Button>
           </CardHeader>
           <CardContent className="p-4">
             <div className="bg-black w h-auto rounded-md flex items-center justify-center text-white">
@@ -262,8 +257,14 @@ const handleRoomReady = (room: Room) => {
                 <VideoOff className="h-8 w-8 mx-auto mb-2" />
                 <p>Video unavailable</p>
               </div> */}
-              <VideoCall sessionId={sessionId} role={role} onRoomReady={handleRoomReady} videoEnabled={videoEnabled} audioEnabled={audioEnabled} />
-            </div>  
+              <VideoCall
+                sessionId={sessionId}
+                role={role}
+                onRoomReady={handleRoomReady}
+                videoEnabled={videoEnabled}
+                audioEnabled={audioEnabled}
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -291,17 +292,14 @@ const handleRoomReady = (room: Room) => {
                 </Badge>
               </div>
 
-
               <div className="space-y-1">
                 <div className="text-sm font-medium">Questions Answered:</div>
                 <div className="flex space-x-1">
-                 
-                    <div
-                      
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs bg-blue-100 text-blue-800 border border-blue-300 `}
-                    >
-                      {(receivedQuestion?.index ?? 0) + 1}
-                    </div>
+                  <div
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs bg-blue-100 text-blue-800 border border-blue-300 `}
+                  >
+                    {(receivedQuestion?.index ?? 0) + 1}
+                  </div>
                 </div>
               </div>
 
@@ -324,14 +322,15 @@ const handleRoomReady = (room: Room) => {
         <CardHeader className="bg-gray-100 border-b">
           <CardTitle className="flex items-center justify-between">
             <span>Current Question</span>
-
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           <div className="space-y-6">
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
               <h3 className="text-lg font-medium mb-2">Question:</h3>
-              <p className="text-gray-800">{receivedQuestion?.question || currentQuestion.question}</p>
+              <p className="text-gray-800">
+                {receivedQuestion?.question || currentQuestion.question}
+              </p>
             </div>
 
             {hasAnsweredCurrent ? (

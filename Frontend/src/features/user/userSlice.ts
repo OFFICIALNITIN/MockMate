@@ -9,10 +9,10 @@ interface userState {
   college: string | null;
   year: string | null;
   branch: string | null;
-  profileImage: string | null;
+  profileImage?: string | null;
   roleName: string | null;
   roleId: string | null;
-  skills: string[];
+  skills?: string[];
   skillCount: number | null;
   isProfileSetup: boolean;
   loading: boolean;
@@ -67,7 +67,6 @@ const userSlice = createSlice({
         College: string;
         Year: string;
         Branch: string;
-
         RoleId: string;
         RoleName: string;
         Skills: string[];
@@ -83,7 +82,6 @@ const userSlice = createSlice({
       state.college = action.payload.College;
       state.year = action.payload.Year;
       state.branch = action.payload.Branch;
-
       state.roleName = action.payload.RoleName;
       state.roleId = action.payload.RoleId;
       state.skills = action.payload.Skills;
@@ -134,8 +132,8 @@ const userSlice = createSlice({
     },
 
     removeSkill(state, action: PayloadAction<string>) {
-      state.skills = state.skills.filter((skill) => skill !== action.payload);
-      state.skillCount = state.skills.length;
+      state.skills = state.skills ? state.skills.filter((skill) => skill !== action.payload) : [];
+      state.skillCount = state.skills ? state.skills.length : 0;
     },
 
     updateUserProfile(
@@ -146,9 +144,8 @@ const userSlice = createSlice({
         College: string;
         Year: string;
         Branch: string;
-        ProfileImage: string;
-        skills: string[];
         roleId: string;
+        email: string;
       }>
     ) {
       state.name = action.payload.FullName;
@@ -156,9 +153,8 @@ const userSlice = createSlice({
       state.college = action.payload.College;
       state.year = action.payload.Year;
       state.branch = action.payload.Branch;
-      state.skills = action.payload.skills;
-      state.profileImage = action.payload.ProfileImage;
       state.roleId = action.payload.roleId;
+      state.email = action.payload.email;
       state.loading = false;
     },
   },

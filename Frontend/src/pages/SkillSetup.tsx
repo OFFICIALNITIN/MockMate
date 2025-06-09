@@ -29,22 +29,22 @@ const SkillSetup = () => {
     }
   };
 
-  const skillIcons: { [key: string]: string } = {
-    JavaScript: "/skillsIcons/js.png",
-    "Node.js": "/skillsIcons/nodejs.png",
-    MongoDB: "/skillsIcons/mongodb.png",
-    "Data Structures": "/skillsIcons/neural.png",
-    Algorithms: "/skillsIcons/hierarchical.png",
-    Python: "/skillsIcons/python.png",
-    MachineLearning: "/skillsIcons/machine-learning.png",
-    DataAnalysis: "/skillsIcons/analysis.png",
-    Statistics: "/skillsIcons/Statistics.png",
-    Docker: "/skillsIcons/social.png",
-    Kubernetes: "/skillsIcons/kubernetes.png",
-    AWS: "/skillsIcons/AWS.png",
-    "CI/CD": "/skillsIcons/js.png",
-    Linux: "/skillsIcons/js.png",
-  };
+  // const skillIcons: { [key: string]: string } = {
+  //   JavaScript: "/skillsIcons/js.png",
+  //   "Node.js": "/skillsIcons/nodejs.png",
+  //   MongoDB: "/skillsIcons/mongodb.png",
+  //   "Data Structures": "/skillsIcons/neural.png",
+  //   Algorithms: "/skillsIcons/hierarchical.png",
+  //   Python: "/skillsIcons/python.png",
+  //   MachineLearning: "/skillsIcons/machine-learning.png",
+  //   DataAnalysis: "/skillsIcons/analysis.png",
+  //   Statistics: "/skillsIcons/Statistics.png",
+  //   Docker: "/skillsIcons/social.png",
+  //   Kubernetes: "/skillsIcons/kubernetes.png",
+  //   AWS: "/skillsIcons/AWS.png",
+  //   "CI/CD": "/skillsIcons/js.png",
+  //   Linux: "/skillsIcons/js.png",
+  // };
 
   const handleOnClickBack = () => {
     dispatch(previousStep());
@@ -89,11 +89,11 @@ const SkillSetup = () => {
                 <CardContent
                   className={`flex flex-row items-center justify-center mt-5 `}
                 >
-                  <img
+                  {/* <img
                     src={skillIcons[skill]}
                     alt={`${skill} icon`}
                     className="w-12 h-12 mb-2"
-                  />
+                  /> */}
                   {/* <span className="">
                 <Check className="text-black" />
                 </span> */}

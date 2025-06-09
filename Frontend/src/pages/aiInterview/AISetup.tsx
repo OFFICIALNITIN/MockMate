@@ -61,8 +61,7 @@ const AISetup = () => {
         <h2 className="text-xl font-semibold mb-4">How it works</h2>
         <p className="text-gray-600">
           In this AI interview, you'll see yourself on video while the AI asks
-          you questions. You can respond using your voice or by typing. The AI
-          will adapt questions based on your responses.
+          you questions. You can respond using your voice or by typing. 
         </p>
       </div>
 

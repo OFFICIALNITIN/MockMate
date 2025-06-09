@@ -408,9 +408,11 @@ const ManageProfile = () => {
                             <SelectValue placeholder="Select branch" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="CSE">CSE</SelectItem>
+                           <SelectItem value="CSE">CSE</SelectItem>
                             <SelectItem value="ECE">ECE</SelectItem>
                             <SelectItem value="ME">ME</SelectItem>
+                            <SelectItem value="AI/DS">AI/DS</SelectItem>
+                          <SelectItem value="ENTC">ENTC</SelectItem>
                           </SelectContent>
                         </Select>
                       </FormControl>

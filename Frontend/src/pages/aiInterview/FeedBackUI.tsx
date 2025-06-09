@@ -56,7 +56,7 @@ const FeedBackUI = () => {
     navigate("/dashboard");
   };
   return (
-    <main className="container mx-auto py-8 px-4 max-w-4xl">
+    <main className="container mx-auto py-8 px-4 max-w-6xl">
       {isLoading ? (
         <Loading />
       ) : (
@@ -102,7 +102,7 @@ const FeedBackUI = () => {
 
           <h2 className="text-2xl font-bold mb-4">Question Analysis</h2>
           <div className="space-y-4">
-            {evaluations?.evaluation?.perQuestionEvaluation.map(
+            {evaluations?.evaluation?.detailedFeedback?.map(
               (question, index) => (
                 <Card key={index} className="overflow-hidden">
                   <CardHeader className="pb-3">
@@ -177,7 +177,7 @@ const FeedBackUI = () => {
                             Improvement Tips:
                           </h3>
                           <ul className="space-y-1">
-                            {question.improvementTips.map((tip, tipIndex) => (
+                            {question.improvementTips?.map((tip, tipIndex) => (
                               <li
                                 key={tipIndex}
                                 className="flex items-start text-sm"
@@ -206,7 +206,7 @@ const FeedBackUI = () => {
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
-                {evaluations?.evaluation?.finalSuggestions.map(
+                {evaluations?.evaluation?.improvementAreas?.map(
                   (suggestion: string, index: number) => (
                     <li key={index} className="flex items-start">
                       <AlertCircle className="h-5 w-5 mr-3 text-amber-500 flex-shrink-0 mt-0.5" />

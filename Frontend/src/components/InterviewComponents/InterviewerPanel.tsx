@@ -41,7 +41,10 @@ import {
 import VideoCall from "./VideoCall";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store";
-import { moveNextQuestion, movePreviousQuestion } from "@/features/interview/interviewAI";
+import {
+  moveNextQuestion,
+  movePreviousQuestion,
+} from "@/features/interview/interviewAI";
 import { Room, RoomEvent } from "livekit-client";
 
 interface Props {
@@ -50,9 +53,7 @@ interface Props {
 }
 
 const InterviewerPanel = ({ sessionId, role }: Props) => {
-  const [videoEnabled, setVideoEnabled] = useState(
-    true
-  );
+  const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [showAnswers, setShowAnswers] = useState(true);
   const [candidateAnswers, setCandidateAnswers] = useState<{
@@ -66,16 +67,17 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
     depthOfKnowledge: false,
   });
   const [room, setRoom] = useState<Room | null>(null);
- 
-  const { questions, currentQuestionIndex} = useSelector((state: RootState) => state.aiInterview);
+
+  const { questions, currentQuestionIndex } = useSelector(
+    (state: RootState) => state.aiInterview
+  );
 
   const toggleCamera = () => setVideoEnabled((v) => !v);
-const toggleMic = () => setAudioEnabled((a) => !a);
- 
+  const toggleMic = () => setAudioEnabled((a) => !a);
 
- console.log(questions)
+  console.log(questions);
 
- console.log(candidateAnswers)
+  console.log(candidateAnswers);
 
   const mockQuestions = [
     {
@@ -164,27 +166,27 @@ const toggleMic = () => setAudioEnabled((a) => !a);
 
   const handleRoomReady = (r: Room) => {
     setRoom(r);
-  
+
     // Setup data listener
     r.on(RoomEvent.DataReceived, (payload, participant) => {
       try {
         const decoder = new TextDecoder();
         const textData = decoder.decode(payload);
         const data = JSON.parse(textData);
-  
+
         if (data.type === "answer") {
           console.log("Received answer:", data.payload);
           // Update your state here to show the answer
-          setCandidateAnswers(prev => ({
+          setCandidateAnswers((prev) => ({
             ...prev,
-            [data.payload.index]: data.payload.answer
+            [data.payload.index]: data.payload.answer,
           }));
         }
       } catch (err) {
         console.error("Error parsing data:", err);
       }
     });
-  
+
     // Send first question
     if (role === "interviewer" && questions.length > 0) {
       const firstQuestion = questions[currentQuestionIndex];
@@ -209,7 +211,7 @@ const toggleMic = () => setAudioEnabled((a) => !a);
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
       dispatch(moveNextQuestion());
-      
+
       setNotes("");
       setEvaluationPoints({
         technicalAccuracy: false,
@@ -229,7 +231,6 @@ const toggleMic = () => setAudioEnabled((a) => !a);
             total: questions.length,
             topic: nextQuestion?.type,
             difficulty: nextQuestion.difficulty,
-           
           },
         };
         const encoder = new TextEncoder();
@@ -239,12 +240,10 @@ const toggleMic = () => setAudioEnabled((a) => !a);
     }
   };
 
- 
-
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
       dispatch(movePreviousQuestion());
-      
+
       setNotes("");
       setEvaluationPoints({
         technicalAccuracy: false,
@@ -554,9 +553,9 @@ const toggleMic = () => setAudioEnabled((a) => !a);
 
           {/* Right Panel - Evaluation */}
           <Card className="shadow-md">
-            <CardHeader className="bg-gray-100 border-b">
+            {/* <CardHeader className="bg-gray-100 border-b">
               <CardTitle>Evaluation & Notes</CardTitle>
-            </CardHeader>
+            </CardHeader> */}
             <CardContent className="p-4 space-y-4">
               <div className="bg-black h-auto gap-4 rounded-md flex flex-col  text-white mb-4">
                 {/* {videoEnabled ? (
@@ -570,21 +569,21 @@ const toggleMic = () => setAudioEnabled((a) => !a);
                     <p>Video is disabled</p>
                     </div>
                     )} */}
-                <VideoCall sessionId={sessionId} role={role} onRoomReady={handleRoomReady} videoEnabled={videoEnabled} audioEnabled={audioEnabled} />
+                <VideoCall
+                  sessionId={sessionId}
+                  role={role}
+                  onRoomReady={handleRoomReady}
+                  videoEnabled={videoEnabled}
+                  audioEnabled={audioEnabled}
+                />
               </div>
-
-              
-
-             
-
-              
             </CardContent>
-            <CardFooter className="border-t p-4 flex justify-between">
+            {/* <CardFooter className="border-t p-4 flex justify-between">
               <Button className="flex items-center">
                 <Save className="h-4 w-4 mr-2" />
                 Save Evaluation
               </Button>
-            </CardFooter>
+            </CardFooter> */}
           </Card>
         </div>
         {/* Bottom Panel - Candidate Response */}
@@ -592,18 +591,19 @@ const toggleMic = () => setAudioEnabled((a) => !a);
           <CardHeader className="bg-gray-100 border-b">
             <CardTitle className="flex items-center justify-between">
               <span>Candidate Response</span>
-              <div className="flex space-x-2">
+              {/* <div className="flex space-x-2">
                 <Badge variant="outline" className="flex items-center">
                   <Clock className="h-3 w-3 mr-1" />
                   Response Time: 2:45
                 </Badge>
-              </div>
+              </div> */}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4">
             <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[100px]">
               <p className="text-gray-500 italic">
-               {candidateAnswers[currentQuestionIndex] || 'The candidate has not responded yet'} 
+                {candidateAnswers[currentQuestionIndex] ||
+                  "The candidate has not responded yet"}
               </p>
             </div>
           </CardContent>
@@ -614,7 +614,7 @@ const toggleMic = () => setAudioEnabled((a) => !a);
                 Copy Response
               </Button>
             </div>
-            <div className="flex space-x-2">
+            {/* <div className="flex space-x-2">
               <Button variant="outline" size="sm" className="flex items-center">
                 <CheckCircle className="h-4 w-4 mr-2 text-green-500" />
                 Correct
@@ -623,7 +623,7 @@ const toggleMic = () => setAudioEnabled((a) => !a);
                 <XCircle className="h-4 w-4 mr-2 text-red-500" />
                 Incorrect
               </Button>
-            </div>
+            </div> */}
           </CardFooter>
         </Card>
       </div>

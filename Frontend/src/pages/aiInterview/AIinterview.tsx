@@ -65,6 +65,8 @@ const AIinterview = () => {
 
     const currentQuestion = questions[currentQuestionIndex];
 
+    console.log(currentQuestion);
+
     if (currentQuestion) {
       dispatch(
         addQAEntry({
@@ -91,12 +93,10 @@ const AIinterview = () => {
           sender: "AI",
         };
         setMessages((prev) => [...prev, aiMessage]);
-        dispatch(toNextQuestion());
       }, 1000);
     } else {
-      // No more questions – show end message
       setTimeout(() => {
-        const endMessage = {
+        const aiMessage = {
           text: "🎉 Thank you! You've completed the AI interview. You may now finish or review your responses.",
           time: new Date().toLocaleTimeString([], {
             hour: "2-digit",
@@ -104,7 +104,7 @@ const AIinterview = () => {
           }),
           sender: "AI",
         };
-        setMessages((prev) => [...prev, endMessage]);
+        setMessages((prev) => [...prev, aiMessage]);
       }, 1000);
     }
   };
@@ -297,25 +297,56 @@ const AIinterview = () => {
             ))}
           </div>
 
-          <div className="border-t p-4 flex items-center gap-2">
-            <Button
-              onClick={toggleVoiceInput}
-              variant="ghost"
-              className={isRecording ? "!bg-red-500 animate-pulse" : ""}
-            >
-              {isRecording ? <AudioLines /> : <Mic />}
-            </Button>
-            <Input
-              type="text"
-              className="flex-1 p-2 border rounded-lg"
-              placeholder="Type your response..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            />
-            <Button onClick={handleSend}>
-              <Send />
-            </Button>
+          <div className="border-t p-4 flex flex-col gap-3">
+            {/* Textarea for larger text input */}
+            <div className="flex gap-2 items-end">
+              <textarea
+                className="flex-1 p-3 border rounded-lg resize-none min-h-[80px] max-h-[200px] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Type your response here... You can write multiple lines and longer answers."
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  // Allow Shift+Enter for new lines, Enter alone sends message
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                rows={3}
+              />
+              <div className="flex flex-col gap-2">
+                <Button
+                  onClick={toggleVoiceInput}
+                  variant="ghost"
+                  size="sm"
+                  className={`${
+                    isRecording ? "!bg-red-500 animate-pulse text-white" : ""
+                  } h-10 w-10`}
+                  title={isRecording ? "Stop Recording" : "Start Voice Input"}
+                >
+                  {isRecording ? <AudioLines size={18} /> : <Mic size={18} />}
+                </Button>
+                <Button
+                  onClick={handleSend}
+                  size="sm"
+                  className="h-10 w-10 bg-blue-600 hover:bg-blue-700"
+                  title="Send Message"
+                  disabled={!input.trim()}
+                >
+                  <Send size={18} />
+                </Button>
+              </div>
+            </div>
+
+            {/* Helper text */}
+            <div className="text-xs text-gray-500 flex justify-between items-center">
+              <span>Press Shift+Enter for new line, Enter to send</span>
+              <span
+                className={`${input.length > 500 ? "text-orange-500" : ""}`}
+              >
+                {input.length} characters
+              </span>
+            </div>
           </div>
         </div>
       </div>
