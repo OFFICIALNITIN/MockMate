@@ -55,7 +55,7 @@ async function startServer() {
   // Middleware
   app.use(
     cors({
-      origin: "https://mock-mate-pm45.vercel.app/",
+      origin: "https://mock-mate-pm45.vercel.app",
       credentials: true,
     })
   );
