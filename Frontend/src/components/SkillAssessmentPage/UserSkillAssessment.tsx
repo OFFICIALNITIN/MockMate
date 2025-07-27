@@ -27,7 +27,7 @@ const UserSkillAssessment = () => {
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showTimeWarning, setShowTimeWarning] = useState(false);
-
+  console.log(verified);
   const { assessment, startTime } = useSelector(
     (state: RootState) => state.skills
   );
@@ -74,13 +74,9 @@ const UserSkillAssessment = () => {
   useEffect(() => {
     if (isTimeUp) {
       handleFinishAssessment();
-      if (verified) {
-        navigate("/dashboard");
-      } else {
-        navigate("/dashboard/skillsAssessment");
-      }
+      navigate("/dashboard/skillsAssessment");
     }
-  }, [isTimeUp, verified]);
+  }, [isTimeUp, navigate]);
 
   useEffect(() => {
     if (skill && userId) {
@@ -191,7 +187,7 @@ const UserSkillAssessment = () => {
         });
       } else {
         if (verified) {
-          navigate("/dashboard");
+          navigate("/dashboard/skillAssessmentPage");
         } else {
           navigate("/dashboard/skillsAssessment");
         }
@@ -262,27 +258,26 @@ const UserSkillAssessment = () => {
         <div className="space-y-4">
           {currentQuestion.options.map((option, index) => (
             <div
-            key={index}
-            onClick={() => handleOptionSelect(option)}
-            className={`w-full border rounded-lg cursor-pointer transition p-3 ${
-              isOptionSelected(option)
-                ? "bg-blue-100 border-blue-500"
-                : "hover:bg-gray-100"
-            }`}
-          >
-            <Label className="flex items-center space-x-2">
-              <input
-                type="radio"
-                name="answer"
-                value={option}
-                checked={isOptionSelected(option)}
-                readOnly
-                className="cursor-pointer"
-              />
-              <span className="flex-grow break-words">{option}</span>
-            </Label>
-          </div>
-          
+              key={index}
+              onClick={() => handleOptionSelect(option)}
+              className={`w-full border rounded-lg cursor-pointer transition p-3 ${
+                isOptionSelected(option)
+                  ? "bg-blue-100 border-blue-500"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <Label className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  name="answer"
+                  value={option}
+                  checked={isOptionSelected(option)}
+                  readOnly
+                  className="cursor-pointer"
+                />
+                <span className="flex-grow break-words">{option}</span>
+              </Label>
+            </div>
           ))}
         </div>
         <div className="mt-6 flex justify-between">

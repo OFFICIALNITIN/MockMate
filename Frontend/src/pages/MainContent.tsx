@@ -1,19 +1,26 @@
 import { RootState, useAppDispatch } from "@/store";
-import { Clock, Edit, Map, Play, Plus, User } from "lucide-react";
+import { Map, Play, User } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@radix-ui/react-progress";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { useEffect, useState } from "react";
 import { getUserSkills } from "@/features/user/userAPI";
 import { updateUserSkills } from "@/features/user/userSlice";
 import { Badge } from "@/components/ui/badge";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+
+interface UserSkill {
+  skillId: string;
+  skillName: string;
+  level: string;
+  score: number;
+  // add other properties if needed
+}
 
 const MainContent = () => {
-  const [userSkills, setUserSkills] = useState([]);
+  const [userSkills, setUserSkills] = useState<UserSkill[]>([]);
   const { user } = useSelector((state: RootState) => state.auth);
   const {
     name,
@@ -50,49 +57,7 @@ const MainContent = () => {
     fetch();
   }, [userId, user?.userId, dispatch]);
 
-  const userData = {
-    username: "devnitin",
-    email: "devnitin@example.com",
-    name: "Nitin Dev",
-    gender: "Male",
-    college: "University of Technology",
-    year: "3rd Year",
-    branch: "Computer Science",
-    role: { _id: "1", name: "Student" },
-    profileImage: "",
-    skills: [
-      {
-        skill: { _id: "1", name: "JavaScript", category: "Programming" },
-        level: "Advanced",
-        progress: 85,
-        score: 750,
-      },
-      {
-        skill: { _id: "2", name: "React", category: "Frontend" },
-        level: "Intermediate",
-        progress: 65,
-        score: 520,
-      },
-      {
-        skill: { _id: "3", name: "Node.js", category: "Backend" },
-        level: "Intermediate",
-        progress: 60,
-        score: 480,
-      },
-      {
-        skill: { _id: "4", name: "MongoDB", category: "Database" },
-        level: "Beginner",
-        progress: 40,
-        score: 320,
-      },
-    ],
-    skillCount: 4,
-    isProfileSetup: true,
-    createdAt: "2023-09-15T10:30:00.000Z",
-    updatedAt: "2024-04-10T14:45:00.000Z",
-  };
-
-  const getInitials = (name) => {
+  const getInitials = (name: string) => {
     return name
       .split(" ")
       .map((part) => part[0])
@@ -100,7 +65,7 @@ const MainContent = () => {
       .toUpperCase();
   };
 
-  const getLevelBadgeColor = (level) => {
+  const getLevelBadgeColor = (level: string) => {
     switch (level) {
       case "Beginner":
         return "bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300";
@@ -117,6 +82,7 @@ const MainContent = () => {
 
   return (
     <main className="flex-1 flex flex-col min-h-screen overflow-auto p-8 bg-gray-100">
+      <SidebarTrigger />
       <div className="max-w-4xl mx-auto w-full">
         <motion.div
           initial={{ y: 20, opacity: 0 }}
@@ -198,11 +164,11 @@ const MainContent = () => {
                 <div className="flex flex-col items-center">
                   <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-blue-100 dark:border-blue-900">
                     <div className="w-full h-full bg-blue-500 flex items-center justify-center text-white text-2xl font-bold">
-                      <Avatar className=" ">
+                      <Avatar className="w-full h-full object-cover">
                         <AvatarImage
-                          src={profileImage}
+                          src={profileImage ?? undefined}
                           alt="Profile"
-                          className=" "
+                          className="w-full h-full object-cover"
                         />
                         <AvatarFallback className="">
                           {getInitials(name || "NA")}

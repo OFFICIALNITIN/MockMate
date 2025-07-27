@@ -57,7 +57,7 @@ const AppSidebar = () => {
   };
   return (
     <Sidebar className="">
-      <SidebarContent className="w-64 h-screen bg-gradient-to-b  from-[#2C85FE] to-[#0D72FF]  text-white">
+      <SidebarContent className="w-full h-screen bg-gradient-to-b  from-[#2C85FE] to-[#0D72FF]  text-white">
         <motion.div
           initial={{ x: -20, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
@@ -97,7 +97,7 @@ const AppSidebar = () => {
                 ],
                 menuKey: "mockInterview",
               },
-              
+
               {
                 name: "Manage profile",
                 icon: User,

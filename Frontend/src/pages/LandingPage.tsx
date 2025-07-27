@@ -14,19 +14,19 @@ const CardInfo = [
     title: "Personalized Roadmap",
     description: '"Get a customized roadmap to master your skills."',
     img: "roadmap.jpeg",
-    link:"/dashboard/roadmap"
+    link: "/dashboard/roadmap",
   },
   {
     title: "Personalized Interview",
     description: '"AI-generated  interviews."',
     img: "Interview.jpeg",
-    link:"/dashboard/ai-setup"
+    link: "/dashboard/ai-setup",
   },
   {
     title: "Friend to Friend",
     description: '"Get personalized feedback from your peers."',
     img: "Premium.jpeg",
-    link:"/dashboard/setup-friendInterview"
+    link: "/dashboard/setup-friendInterview",
   },
 ];
 
@@ -36,14 +36,13 @@ interface LandingPageProps {
 }
 
 const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
-
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   return (
     <main>
       <Navbar homeRef={homeRef} prepRef={prepRef} />
       <div
         ref={homeRef}
-        className="mt-32 w-[90%] mx-auto max-w-[1200px] text-center"
+        className="mt-32 w-full mx-auto max-w-[1200px] p-2 text-center"
       >
         {/* Hero Section */}
         <section className="text-center flex flex-col justify-center items-center ">
@@ -94,7 +93,7 @@ const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
                     variant="default"
                     className="px-5 rounded-2xl bg-white font-semibold
                   text-black border-none hover:bg-white hover:text-[#4A97FD]"
-                  onClick={() => navigate(features.link)}
+                    onClick={() => navigate(features.link)}
                   >
                     Try Now
                   </Button>
@@ -104,7 +103,7 @@ const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
           </div>
         </section>
         {/* How to Kick Off Section */}
-        <section ref={prepRef} className="py-10 mt-10">
+        <section ref={prepRef} className="hidden md:block lg:blockpy-10 mt-10">
           <h2 className="text-[28px] sm:text-[32px] md:text-[40px] font-semibold text-center mb-6">
             How to kick off your Preparation
           </h2>
@@ -192,10 +191,10 @@ const LandingPage = ({ homeRef, prepRef }: LandingPageProps) => {
           </div>
         </section>
         {/* Footer */}
-        <footer className="w-full mt-10 bg-[#3E77EA] rounded-t-lg text-white py-1">
+        <footer className="w-full mt-10 bg-[#3E77EA] rounded-t-lg text-white py-1 ">
           <div className=" flex flex-row items-center justify-between px-3 py-2 font-semibold ">
             <p>Get connected with us on social network</p>
-            <div className=" flex flex-row gap-4 mt-2">
+            <div className=" flex flex-row gap-2 md:gap-4 mt-2">
               <img
                 src="instagram.png"
                 alt="instagram"

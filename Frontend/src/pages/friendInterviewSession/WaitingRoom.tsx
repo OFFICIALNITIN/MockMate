@@ -2,12 +2,7 @@ import { Button } from "@/components/ui/button";
 import { fetchAIQuestions, addSkill } from "@/features/interview/interviewAI";
 import { RootState, useAppDispatch } from "@/store";
 import axios from "axios";
-import {
-  createLocalTracks,
-  Room,
-  RoomEvent,
-  LocalTrack,
-} from "livekit-client";
+import { createLocalTracks, Room, RoomEvent, LocalTrack } from "livekit-client";
 
 import { UserCircle2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -28,11 +23,10 @@ const WaitingRoom = () => {
   const localTracks = useRef<LocalTrack[]>([]);
   const { userId } = useSelector((state: RootState) => state.users);
 
-  const participantName =
-    useRef<string>(
-      localStorage.getItem("participantName") ||
-        `${role}_${crypto.randomUUID().slice(0, 8)}`
-    ).current;
+  const participantName = useRef<string>(
+    localStorage.getItem("participantName") ||
+      `${role}_${crypto.randomUUID().slice(0, 8)}`
+  ).current;
 
   useEffect(() => {
     localStorage.setItem("participantName", participantName);
@@ -202,14 +196,13 @@ const WaitingRoom = () => {
 
         <Button
           className="bg-green-500 text-white p-2 mt-6"
-          
           onClick={handleStartInterview}
         >
           Start Interview
         </Button>
       </div>
 
-      <div className="flex justify-center gap-6 mt-6">
+      {/*<div className="flex justify-center gap-6 mt-6">
         <div>
           <h3 className="text-center mb-2">You</h3>
           <video
@@ -231,7 +224,7 @@ const WaitingRoom = () => {
             playsInline
           />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
