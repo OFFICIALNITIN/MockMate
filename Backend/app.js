@@ -27,7 +27,7 @@ const client = createClient({
   password: process.env.REDIS_PASSWORD,
   socket: {
     host: process.env.REDIS_HOST,
-    port: 14880,
+    port: 14424,
   },
 });
 
@@ -55,7 +55,8 @@ async function startServer() {
   // Middleware
   const allowedOrigins = [
     "https://mock-mate-pm45.vercel.app",
-    "http://localhost:3000",
+    "https://localhost:5173",
+    "https://192.168.5.44:5173",
   ];
 
   app.use(
