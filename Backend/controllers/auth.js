@@ -9,6 +9,10 @@ let otpStore = {}; // Temporary storage for OTPs
 const signupUser = async (req, res) => {
   const { username, email, password } = req.body;
 
+  if (!email || !username || !password) {
+    return res.status(400).json({ error: "All fields are required!" });
+  }
+
   try {
     // Check if the email is already in use
     const existingUser = await User.findOne({ email });
