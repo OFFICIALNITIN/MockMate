@@ -56,7 +56,7 @@ async function startServer() {
 
   // Middleware
   const allowedOrigins = [
-    "https://mock-mate-pm45.vercel.app",
+    "https://mock-mate-topaz.vercel.app",
     "https://localhost:5173",
     "https://192.168.5.44:5173",
   ];
