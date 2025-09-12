@@ -32,7 +32,6 @@ const signupUser = async (req, res) => {
 // 2. Verify OTP & Register User
 const verifyOtpAndRegister = async (req, res) => {
   const { email, otp, username, name, password } = req.body;
-  console.log(req.body);
 
   try {
     // Check if the OTP is valid and not expired

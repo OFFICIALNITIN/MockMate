@@ -34,21 +34,16 @@ const MainContent = () => {
     skills,
   } = useSelector((state: RootState) => state.users);
 
-  console.log(userSkills, skills, user?.userId);
-
   const dispatch = useAppDispatch();
 
   useEffect(() => {
     const fetch = async () => {
-      console.log("->", userId);
       const currentUserId = userId || user?.userId;
       if (!currentUserId) return;
       try {
         const res = await getUserSkills(currentUserId);
-        console.log("->", res.skills);
         setUserSkills(res.skills);
         dispatch(updateUserSkills(res.skills));
-        console.log(res);
       } catch (error) {
         console.log(error);
       }
@@ -77,8 +72,6 @@ const MainContent = () => {
         return "bg-gray-100 text-gray-800 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300";
     }
   };
-
-  console.log(userSkills);
 
   return (
     <main className="flex-1 flex flex-col min-h-screen overflow-auto p-8 bg-gray-100">

@@ -19,7 +19,6 @@ const SkillSetup = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  console.log(selectedSkills);
 
   const toggleSkill = (skillName: string) => {
     if (selectedSkills.includes(skillName)) {

@@ -47,15 +47,14 @@ const LoginPage = () => {
     dispatch(loginRequest());
     try {
       const response = await signin(username, password);
-      console.log(response);
+
       const token = response?.data?.token;
       const email = response?.data?.user?.email;
       const name = response?.data?.user?.name;
       const role = response?.data?.user?.role?.roleName || null;
       const userId = response?.data?.user?._id;
       const isProfileSetup = response?.data?.user?.isProfileSetup;
-      console.log(isProfileSetup);
-      console.log(role);
+
       dispatch(loginSuccess({ username, name, token, email, userId }));
       dispatch(updateIsProfileSetup({ isProfileSetup }));
       if (isProfileSetup) {
@@ -85,7 +84,6 @@ const LoginPage = () => {
       setTimeout(() => {
         navigate("/");
       }, 1000);
-      // console.log(response.data.message);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
@@ -95,7 +93,6 @@ const LoginPage = () => {
         variant: "destructive",
         description: errorMessage,
       });
-      // console.log(axiosError);
     }
   };
   return (

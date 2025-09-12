@@ -69,9 +69,6 @@ const ManageProfile = () => {
     (state: RootState) => state.roles
   );
 
-  console.log(selectedSkills);
-  console.log(recommendedSkills);
-
   const {
     loading,
     username,
@@ -82,8 +79,6 @@ const ManageProfile = () => {
     branch,
     profileImage,
   } = useSelector((state: RootState) => state.users);
-
-  console.log(username, userId, gender, year, college, branch, profileImage);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -114,9 +109,8 @@ const ManageProfile = () => {
         const res = await getUserSkills(userId);
         setUserSkills(res.skills);
         dispatch(updateUserSkills(res.skills));
-        console.log(res);
       } catch (error) {
-        console.log(error);
+        // Handle error
       }
     };
 
@@ -124,7 +118,6 @@ const ManageProfile = () => {
   }, [userId, dispatch]);
 
   const onSubmit = async (data: ProfileFormValues) => {
-    console.log("clicked submit button", data);
     if (!userId) {
       toast({
         variant: "destructive",
@@ -166,7 +159,7 @@ const ManageProfile = () => {
         Skills,
         role
       );
-      console.log(res);
+
       const roleId = res.updatedUser.role;
 
       if (profileImage) {
@@ -192,11 +185,9 @@ const ManageProfile = () => {
       if (selectedRole?.roleName) {
         dispatch(updateUserRole({ roleName: selectedRole.roleName })); // Only dispatch if roleName is defined
       } else {
-        console.error("Selected role name is undefined");
-        // Optionally handle the case where roleName is undefined
+        // Handle the case where roleName is undefined
       }
     } catch (error) {
-      console.log(error);
       dispatch(updateUserFailure());
       toast({
         description: "Profile updated successfully!",
@@ -210,7 +201,6 @@ const ManageProfile = () => {
     if (files && files.length > 0) {
       const file = files[0];
       form.setValue("profileImage", file, { shouldValidate: true });
-      console.log(file);
     }
 
     return;
@@ -221,10 +211,9 @@ const ManageProfile = () => {
     if (!profileImage) return;
     try {
       const res = await updateProfileImage(profileImage, userId);
-      console.log(res);
       dispatch(updateUserProfileImage({ file: res.profileImage }));
     } catch (error) {
-      console.log(error);
+      // Handle error
     }
   };
 
@@ -233,14 +222,12 @@ const ManageProfile = () => {
     if (!userId) return;
     try {
       const res = removeUserSkill(userId, skillId);
-      console.log(res);
       toast({
         description: "Skill removed successfully",
         className: "bg-green-600 text-white font-semibold",
       });
       dispatch(removeSkill(skillId));
     } catch (error) {
-      console.error(error);
       toast({
         description: "Something went wrong while removing skill!",
         className: "bg-green-600 text-white font-semibold",
@@ -474,7 +461,6 @@ const ManageProfile = () => {
                                   const newSkills = field.value?.includes(skill)
                                     ? field.value.filter((s) => s !== skill)
                                     : [...(field.value || []), skill];
-                                  console.log(newSkills);
                                   field.onChange(newSkills);
                                 }}
                               >

@@ -24,7 +24,7 @@ export const fetchToken = createAsyncThunk(
       roomId,
       participantName: "Candidate",
     });
-    console.log(response);
+
     return response.data;
   }
 );

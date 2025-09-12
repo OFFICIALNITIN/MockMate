@@ -32,7 +32,6 @@ const usePeer = (userId?: string) => {
     };
 
     peer.on("open", (id) => {
-      console.log("Peer connection opened with ID:", id);
       setPeerId(userId || id);
     });
 
@@ -41,7 +40,6 @@ const usePeer = (userId?: string) => {
         let stream = localStream;
 
         if (!stream) {
-          console.log("Acquiring media devices");
           stream = await navigator.mediaDevices.getUserMedia({
             video: true,
             audio: true,
@@ -50,17 +48,14 @@ const usePeer = (userId?: string) => {
           setLocalStream(stream);
         }
 
-        console.log("Answering call from:", call.peer);
         call.answer(stream);
         currentCall.current = call;
 
         call.on("stream", (remoteStream) => {
-          console.log("Received remote media stream");
           setRemoteStream(remoteStream);
         });
 
         call.on("close", () => {
-          console.log("Call closed");
           setRemoteStream(null);
         });
 
@@ -77,7 +72,6 @@ const usePeer = (userId?: string) => {
     peerRef.current = peer;
 
     return () => {
-      console.log("Cleaning up peer resources");
       peer.destroy();
       currentCall.current?.close();
       activeStreams.current.forEach((stream) => {
@@ -99,7 +93,6 @@ const usePeer = (userId?: string) => {
       let stream = localStream;
 
       if (!stream) {
-        console.log("Initializing media devices for call");
         stream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: true,
@@ -108,17 +101,14 @@ const usePeer = (userId?: string) => {
         setLocalStream(stream);
       }
 
-      console.log("Initiating call to:", remotePeerId);
       const call = peerRef.current.call(remotePeerId, stream);
       currentCall.current = call;
 
       call.on("stream", (remoteStream) => {
-        console.log("Received response stream");
         setRemoteStream(remoteStream);
       });
 
       call.on("close", () => {
-        console.log("Call closed by remote");
         setRemoteStream(null);
       });
 

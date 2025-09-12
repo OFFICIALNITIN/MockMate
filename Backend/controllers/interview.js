@@ -71,9 +71,9 @@ const findPeer = async (req, res) => {
 
     // Validate input
     if (!userId || !skillId) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: "userId and skillId are required" 
+        error: "userId and skillId are required",
       });
     }
 
@@ -82,9 +82,9 @@ const findPeer = async (req, res) => {
       .populate("skills.skill")
       .populate("role");
     if (!user) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: "User not found" 
+        error: "User not found",
       });
     }
 
@@ -93,18 +93,18 @@ const findPeer = async (req, res) => {
       (s) => s.skill && s.skill._id.toString() === skillId
     );
     if (!userSkill) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: "Skill not found in user profile" 
+        error: "Skill not found in user profile",
       });
     }
 
     // Get all of user's skills in simplified format
-    const userSkills = user.skills.map(skill => ({
+    const userSkills = user.skills.map((skill) => ({
       id: skill.skill._id,
       name: skill.skill.skillName,
       score: skill.score,
-      level: skill.level
+      level: skill.level,
     }));
 
     // Find potential peers (same logic as before)
@@ -116,15 +116,15 @@ const findPeer = async (req, res) => {
         $lte: userSkill.score + 45,
       },
     })
-    .select("username profileImage skills peerId")
-    .populate("skills.skill")
-    .lean();
+      .select("username profileImage skills peerId")
+      .populate("skills.skill")
+      .lean();
 
     if (allPeers.length === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
         error: "No suitable peers found",
-        yourSkills: userSkills // Still return user's skills even if no peers found
+        yourSkills: userSkills, // Still return user's skills even if no peers found
       });
     }
 
@@ -132,14 +132,14 @@ const findPeer = async (req, res) => {
     const peersByLevel = {
       sameLevel: [],
       higherLevel: [],
-      lowerLevel: []
+      lowerLevel: [],
     };
 
-    allPeers.forEach(peer => {
+    allPeers.forEach((peer) => {
       const peerSkill = peer.skills.find(
-        s => s.skill._id.toString() === skillId
+        (s) => s.skill._id.toString() === skillId
       );
-      
+
       const peerData = {
         id: peer._id,
         username: peer.username,
@@ -148,25 +148,26 @@ const findPeer = async (req, res) => {
           score: peerSkill.score,
           level: peerSkill.level,
           difference: Math.abs(peerSkill.score - userSkill.score),
-          name: peerSkill.skill.skillName
+          name: peerSkill.skill.skillName,
         },
         // Include peer's other skills too
         otherSkills: peer.skills
-          .filter(s => s.skill._id.toString() !== skillId)
-          .map(s => ({
+          .filter((s) => s.skill._id.toString() !== skillId)
+          .map((s) => ({
             id: s.skill._id,
             name: s.skill.skillName,
             score: s.score,
-            level: s.level
-          }))
+            level: s.level,
+          })),
       };
 
       // Categorize as before
       if (peerSkill.level === userSkill.level) {
         peersByLevel.sameLevel.push(peerData);
       } else if (
-        (userSkill.level === 'Beginner' && peerSkill.level === 'Intermediate') ||
-        (userSkill.level === 'Intermediate' && peerSkill.level === 'Advanced')
+        (userSkill.level === "Beginner" &&
+          peerSkill.level === "Intermediate") ||
+        (userSkill.level === "Intermediate" && peerSkill.level === "Advanced")
       ) {
         peersByLevel.higherLevel.push(peerData);
       } else {
@@ -178,16 +179,16 @@ const findPeer = async (req, res) => {
     const selectedPeers = [
       ...peersByLevel.sameLevel.slice(0, 1),
       ...peersByLevel.higherLevel.slice(0, 1),
-      ...peersByLevel.lowerLevel.slice(0, 1)
+      ...peersByLevel.lowerLevel.slice(0, 1),
     ].filter(Boolean);
 
     if (selectedPeers.length < 3) {
       const remainingPeers = [
         ...peersByLevel.sameLevel.slice(1),
         ...peersByLevel.higherLevel.slice(1),
-        ...peersByLevel.lowerLevel.slice(1)
+        ...peersByLevel.lowerLevel.slice(1),
       ].sort((a, b) => a.skill.difference - b.skill.difference);
-      
+
       selectedPeers.push(...remainingPeers.slice(0, 3 - selectedPeers.length));
     }
 
@@ -199,25 +200,21 @@ const findPeer = async (req, res) => {
         id: skillId,
         name: userSkill.skill.skillName,
         score: userSkill.score,
-        level: userSkill.level
+        level: userSkill.level,
       },
       matchingInfo: {
         scoreRange: `${userSkill.score - 45} to ${userSkill.score + 45}`,
-        totalAvailablePeers: allPeers.length
-      }
+        totalAvailablePeers: allPeers.length,
+      },
     });
-
   } catch (error) {
-    console.error("Error in findPeer:", error);
-    res.status(500).json({ 
-      success: false, 
+    res.status(500).json({
+      success: false,
       error: "Internal server error",
-      details: error.message 
+      details: error.message,
     });
   }
 };
-
-
 
 // request
 

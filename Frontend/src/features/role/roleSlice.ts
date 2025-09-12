@@ -1,3 +1,4 @@
+import api from "@/lib/axios";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -29,18 +30,17 @@ const initialState: RoleState = {
 };
 
 export const fetchRoles = createAsyncThunk("roles/fetchRoles", async () => {
-  const response = await axios.get("/api/roles/");
+  const response = await api.get("/api/roles/");
   return response.data;
 });
 
 export const selectRole = createAsyncThunk(
   "roles/selectRole",
   async ({ userId, roleId }: { userId: string; roleId: string }) => {
-    const response = await axios.post("/api/roles/select-role", {
+    const response = await api.post("/api/roles/select-role", {
       userId,
       roleId,
     });
-    console.log(response)
     return {
       roleId,
       skills: response.data.skills,

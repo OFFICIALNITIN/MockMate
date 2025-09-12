@@ -36,7 +36,6 @@ const AppSidebar = () => {
   const { roleName, profileImage } = useSelector(
     (state: RootState) => state.users
   );
-  console.log("Appsidebar", roleName);
 
   const dispatch = useDispatch();
 

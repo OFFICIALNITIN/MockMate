@@ -9,8 +9,6 @@ const router = express.Router();
 router.post("/:userId", upload.single("file"), async (req, res) => {
   try {
     const userId = req.params.userId;
-    console.log(userId);
-    console.log(req.file);
 
     const userExist = await User.findById(userId);
 
@@ -38,7 +36,6 @@ router.post("/:userId", upload.single("file"), async (req, res) => {
       }
     );
 
-    console.log(uploadStream);
     streamifier.createReadStream(req.file.buffer).pipe(uploadStream);
   } catch (error) {
     res.status(500).json({ error: "Server error" });

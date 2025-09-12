@@ -5,7 +5,6 @@ const User = require("../models/User");
 
 const startAssessment = async (req, res) => {
   const { skillName, userId } = req.body;
-  console.log(req.body);
 
   //Checking for existing assessment
   if (req.session.assessment?.skillName === skillName) {
@@ -66,7 +65,6 @@ const startAssessment = async (req, res) => {
       startTime: req.session.assessment.startTime,
     });
   } catch (error) {
-    console.log(error);
     res.status(500).json({ error: "Failed to generate assessment." });
   }
 };

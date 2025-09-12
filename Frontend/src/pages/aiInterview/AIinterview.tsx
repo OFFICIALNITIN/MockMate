@@ -29,9 +29,6 @@ const AIinterview = () => {
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const hasShownFirstQuestion = useRef(false);
 
-  console.log(questions);
-  console.log(qaList);
-  console.log(currentQuestionIndex);
   const [messages, setMessages] = useState([
     {
       text: "Hello! I'll be your AI interviewer today.",
@@ -64,8 +61,6 @@ const AIinterview = () => {
     setMessages((prev) => [...prev, userMessage]);
 
     const currentQuestion = questions[currentQuestionIndex];
-
-    console.log(currentQuestion);
 
     if (currentQuestion) {
       dispatch(
@@ -117,9 +112,9 @@ const AIinterview = () => {
     recognition.interimResults = true;
 
     recognition.onresult = (event: any) => {
-      console.log(event);
+ 
       const transcript = event.results[0][0].transcript;
-      console.log(transcript);
+  
       setInput(transcript);
     };
 
@@ -171,7 +166,7 @@ const AIinterview = () => {
         }),
         sender: "AI",
       };
-      console.log(firstQuestion);
+    
       setMessages((prev) => [...prev, firstQuestion]);
       hasShownFirstQuestion.current = true;
     }

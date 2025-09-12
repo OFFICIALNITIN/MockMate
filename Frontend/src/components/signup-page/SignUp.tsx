@@ -98,7 +98,7 @@ const SignUp = () => {
         name,
         password
       );
-      console.log(response);
+
       const userId = response.newUser?._id;
       const Username = response.newUser?.username;
       const Email = response.newUser?.email;
@@ -110,7 +110,6 @@ const SignUp = () => {
       setTimeout(() => {
         navigate("/login");
       }, 1000);
-      console.log("OTP verified and user registered", response);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =

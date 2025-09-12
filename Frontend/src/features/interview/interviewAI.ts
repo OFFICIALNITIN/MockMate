@@ -1,6 +1,6 @@
+import api from "@/lib/axios";
 import { RootState } from "@/store";
-import { createAsyncThunk, createSlice, GetThunkAPI } from "@reduxjs/toolkit";
-import axios from "axios";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 interface Question {
   question: string;
@@ -8,6 +8,7 @@ interface Question {
   correctAnswer: string;
   difficulty: string;
   type: string;
+  concept?: string;
 }
 
 interface Evaluation {
@@ -42,7 +43,7 @@ interface InterviewAIState {
   evaluations: Evaluation[];
   userResponse: UserResponse[];
   qaList: QA[];
-  skillId?:string
+  skillId?: string;
 }
 
 const initialState: InterviewAIState = {
@@ -67,33 +68,30 @@ export const fetchAIQuestions = createAsyncThunk(
     skillId: string;
     interviewType: string;
   }) => {
-    const res = await axios.post("/api/interview/generate-questions", {
+    const res = await api.post("/api/interview/generate-questions", {
       userId,
       skillId,
       interviewType,
     });
-    console.log(res);
     return res.data.questions;
   }
 );
 
 //Thunk to submit answers
 export const submitResponse = createAsyncThunk<
-  any, // return type
+  any,
   { userId: string; skillId: string }, // argument type
   { state: RootState } // to type `thunkAPI.getState()`
 >("interviewAI/submitResponse", async ({ userId, skillId }, thunkAPI) => {
   const state = thunkAPI.getState();
   const qaList = state.aiInterview.qaList;
 
-  const res = await axios.post("/api/interview/evaluate-answer", {
+  const res = await api.post("/api/interview/evaluate-answer", {
     userId,
     skillId,
     interviewType: "AI",
     qaList,
   });
-  console.log(res);
-
   return res.data;
 });
 
@@ -163,15 +161,15 @@ const interviewAISlice = createSlice({
       });
       state.currentQuestionIndex += 1;
     },
-    addSkill(state, action:{payload:{skillId:string}}){
-      state.skillId = action.payload.skillId
+    addSkill(state, action: { payload: { skillId: string } }) {
+      state.skillId = action.payload.skillId;
     },
-    moveNextQuestion(state){
+    moveNextQuestion(state) {
       state.currentQuestionIndex += 1;
     },
-    movePreviousQuestion(state){
+    movePreviousQuestion(state) {
       state.currentQuestionIndex -= 1;
-    }
+    },
   },
 
   extraReducers(builder) {
@@ -216,6 +214,6 @@ export const {
   addQAEntry,
   addSkill,
   moveNextQuestion,
-  movePreviousQuestion
+  movePreviousQuestion,
 } = interviewAISlice.actions;
 export default interviewAISlice.reducer;

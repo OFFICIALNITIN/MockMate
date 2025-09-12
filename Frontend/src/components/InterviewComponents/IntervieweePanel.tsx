@@ -35,7 +35,6 @@ interface Props {
 }
 
 const IntervieweePanel = ({ sessionId, role }: Props) => {
-  console.log(sessionId);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
@@ -75,7 +74,6 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
           const decoded = new TextDecoder().decode(payload);
           const data = JSON.parse(decoded);
           if (data.type === "question") {
-            console.log("Received question from interviewer:", data.payload);
             setReceivedQuestion(data.payload);
           }
         } catch (err) {
@@ -132,9 +130,8 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
     recognition.interimResults = true;
 
     recognition.onresult = (event: any) => {
-      console.log(event);
       const transcript = event.results[0][0].transcript;
-      console.log(transcript);
+
       setAnswer(transcript);
     };
 
@@ -159,8 +156,6 @@ const IntervieweePanel = ({ sessionId, role }: Props) => {
       startVoiceRecognition();
     }
   };
-
-  console.log(isRecording);
 
   const handleSubmitAnswer = () => {
     if (!answer.trim()) return;

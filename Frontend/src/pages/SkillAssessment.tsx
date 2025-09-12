@@ -23,7 +23,6 @@ const SkillAssessment = () => {
     (state: RootState) => state.roles
   );
   const { userId } = useSelector((state: RootState) => state.auth.user);
-  console.log(userId);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -34,8 +33,6 @@ const SkillAssessment = () => {
       dispatch(setRole(selectedRoleId));
       dispatch(setSkills(selectedSkills));
       navigate(`/dashboard/assessment/${userId}/${skill}/${verified}`);
-    } else {
-      console.error("Role and Skills not found!");
     }
   };
 

@@ -47,8 +47,6 @@ function buildNodes(roadmapSteps: RoadmapStep[]): Node[] {
     (a, b) => a.step_order - b.step_order
   );
 
-  console.log(sortedSteps);
-
   return sortedSteps.map((step) => ({
     id: step._id,
     data: {
@@ -101,8 +99,6 @@ const RoadmapPage = () => {
 
   const { userId, roleId } = useSelector((state: RootState) => state.users);
 
-  console.log(roadmapSteps);
-
   // Check for mobile screen size
   useEffect(() => {
     const checkMobile = () => {
@@ -116,7 +112,6 @@ const RoadmapPage = () => {
   }, []);
 
   const handleNodeClick: NodeMouseHandler = useCallback((event, node) => {
-    console.log(node);
     setSelectedNode(node as LearningNode);
     setSidebarOpen(true);
   }, []);
@@ -139,8 +134,6 @@ const RoadmapPage = () => {
     if (status === "succeeded" && roadmapSteps.length > 0) {
       const newNodes = buildNodes(roadmapSteps);
       const newEdges = buildEdges(roadmapSteps);
-
-      console.log(newNodes);
 
       const { nodes: layoutedNodes, edges: layoutedEdges } =
         getLayoutedElements(newNodes, newEdges, "TB");

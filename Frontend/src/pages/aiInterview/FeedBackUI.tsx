@@ -28,10 +28,9 @@ const FeedBackUI = () => {
   const { evaluations, isLoading } = useSelector(
     (state: RootState) => state.aiInterview
   );
-  console.log(evaluations);
+
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  console.log(evaluations);
 
   const toggleQuestion = (index: number) => {
     setOpenQuestionIndex(openQuestionIndex === index ? null : index);

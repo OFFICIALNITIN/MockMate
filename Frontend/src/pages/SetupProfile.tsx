@@ -130,7 +130,6 @@ const SetupProfile = () => {
       }
 
       const { isProfileSetup } = res.updatedUser;
-      console.log("Update response:", res);
 
       toast({
         description: "Profile updated successfully!",
@@ -165,7 +164,6 @@ const SetupProfile = () => {
         throw new Error("Selected role name is undefined");
       }
     } catch (error) {
-      console.error("Profile update error:", error);
       dispatch(updateUserFailure());
 
       // More specific error messages

@@ -1,3 +1,4 @@
+import api from "@/lib/axios";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -52,21 +53,21 @@ interface RoadmapState {
 export const fetchRoadmap = createAsyncThunk(
   "roadmap/fetchRoadmap",
   async ({ roleId, userId }: { roleId: string; userId: string }) => {
-    const response = await axios.get(`/api/roadmap/${roleId}?user_id=${userId}`);
+    const response = await api.get(`/api/roadmap/${roleId}?user_id=${userId}`);
     return response.data as RoadmapStep[];
   }
 );
 
 export const updateTopicProgress = createAsyncThunk(
   "roadmap/updateTopicProgress",
-  async ({ 
+  async ({
     roleId,
     userId,
     skillId,
     roadmapId,
     topicIndex,
-    status
-  }: { 
+    status,
+  }: {
     roleId: string;
     userId: string;
     skillId: string;
@@ -74,20 +75,20 @@ export const updateTopicProgress = createAsyncThunk(
     topicIndex: number;
     status: string;
   }) => {
-    const response = await axios.put(`/api/roadmap/progress/${roleId}`, {
+    const response = await api.put(`/api/roadmap/progress/${roleId}`, {
       user_id: userId,
       skill_id: skillId,
       status: status,
       roadmap_id: roadmapId,
-      topic_index: topicIndex
+      topic_index: topicIndex,
     });
-    
+
     // Return data needed to update the state
     return {
       roadmapId,
       topicIndex,
       isCompleted: status === "true",
-      responseData: response.data
+      responseData: response.data,
     };
   }
 );
@@ -98,8 +99,8 @@ const initialState: RoadmapState = {
   error: null,
   progressStatus: {
     updating: false,
-    error: null
-  }
+    error: null,
+  },
 };
 
 const roadmapSlice = createSlice({
@@ -107,43 +108,55 @@ const roadmapSlice = createSlice({
   initialState,
   reducers: {
     // Manual update for optimistic UI updates
-    setTopicCompleted: (state, action: PayloadAction<{
-      roadmapId: string,  
-      topicIndex: number,
-      isCompleted: boolean
-    }>) => {
+    setTopicCompleted: (
+      state,
+      action: PayloadAction<{
+        roadmapId: string;
+        topicIndex: number;
+        isCompleted: boolean;
+      }>
+    ) => {
       const { roadmapId, topicIndex, isCompleted } = action.payload;
-      const roadmapIndex = state.data.findIndex(step => step._id === roadmapId);
-      
+      const roadmapIndex = state.data.findIndex(
+        (step) => step._id === roadmapId
+      );
+
       if (roadmapIndex !== -1 && state.data[roadmapIndex].topics[topicIndex]) {
         // Create a new topic object with the updated isCompleted status
-        const updatedTopics = state.data[roadmapIndex].topics.map((topic, i) => {
-          if (i === topicIndex) {
-            return { ...topic, isCompleted };
+        const updatedTopics = state.data[roadmapIndex].topics.map(
+          (topic, i) => {
+            if (i === topicIndex) {
+              return { ...topic, isCompleted };
+            }
+            return topic;
           }
-          return topic;
-        });
-        
+        );
+
         // Update the topics array
         state.data[roadmapIndex] = {
           ...state.data[roadmapIndex],
-          topics: updatedTopics
+          topics: updatedTopics,
         };
-        
+
         // Recalculate progress percentage
-        const completedCount = updatedTopics.filter(topic => topic.isCompleted).length;
+        const completedCount = updatedTopics.filter(
+          (topic) => topic.isCompleted
+        ).length;
         const totalTopics = updatedTopics.length;
-        const progress = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
-        
+        const progress =
+          totalTopics > 0
+            ? Math.round((completedCount / totalTopics) * 100)
+            : 0;
+
         // Update the progress field
         state.data[roadmapIndex].progress = progress;
       }
     },
-    
+
     // Reset any progress update errors
     resetProgressError: (state) => {
       state.progressStatus.error = null;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -151,27 +164,34 @@ const roadmapSlice = createSlice({
       .addCase(fetchRoadmap.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(fetchRoadmap.fulfilled, (state, action: PayloadAction<RoadmapStep[]>) => {
-        state.status = "succeeded";
-        
-        // Process the data to calculate progress for each roadmap step
-        const processedData = action.payload.map(step => {
-          // Calculate progress percentage if topics exist
-          if (step.topics && step.topics.length > 0) {
-            const completedCount = step.topics.filter(topic => topic.isCompleted).length;
-            const progress = Math.round((completedCount / step.topics.length) * 100);
-            return { ...step, progress };
-          }
-          return step;
-        });
-        
-        state.data = processedData;
-      })
+      .addCase(
+        fetchRoadmap.fulfilled,
+        (state, action: PayloadAction<RoadmapStep[]>) => {
+          state.status = "succeeded";
+
+          // Process the data to calculate progress for each roadmap step
+          const processedData = action.payload.map((step) => {
+            // Calculate progress percentage if topics exist
+            if (step.topics && step.topics.length > 0) {
+              const completedCount = step.topics.filter(
+                (topic) => topic.isCompleted
+              ).length;
+              const progress = Math.round(
+                (completedCount / step.topics.length) * 100
+              );
+              return { ...step, progress };
+            }
+            return step;
+          });
+
+          state.data = processedData;
+        }
+      )
       .addCase(fetchRoadmap.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.error.message || "Failed to fetch roadmap";
       })
-      
+
       // Update topic progress cases
       .addCase(updateTopicProgress.pending, (state) => {
         state.progressStatus.updating = true;
@@ -179,14 +199,15 @@ const roadmapSlice = createSlice({
       })
       .addCase(updateTopicProgress.fulfilled, (state, action) => {
         state.progressStatus.updating = false;
-        
+
         // No need to update state here if using optimistic updates
         // We already updated the state in the setTopicCompleted reducer
         // But you could add additional logic here if needed based on the server response
       })
       .addCase(updateTopicProgress.rejected, (state, action) => {
         state.progressStatus.updating = false;
-        state.progressStatus.error = action.error.message || "Failed to update progress";
+        state.progressStatus.error =
+          action.error.message || "Failed to update progress";
       });
   },
 });
@@ -195,11 +216,13 @@ const roadmapSlice = createSlice({
 export const { setTopicCompleted, resetProgressError } = roadmapSlice.actions;
 
 // Export selector to get a specific roadmap step by ID
-export const selectRoadmapStepById = (state: { roadmap: RoadmapState }, id: string) => 
-  state.roadmap.data.find(step => step._id === id);
+export const selectRoadmapStepById = (
+  state: { roadmap: RoadmapState },
+  id: string
+) => state.roadmap.data.find((step) => step._id === id);
 
 // Export selector to get the progress update status
-export const selectProgressStatus = (state: { roadmap: RoadmapState }) => 
+export const selectProgressStatus = (state: { roadmap: RoadmapState }) =>
   state.roadmap.progressStatus;
 
 export default roadmapSlice.reducer;

@@ -3,7 +3,11 @@ require("dotenv").config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-const generateInterviewQuestions = async (skillName, skillScore, interviewType) => {
+const generateInterviewQuestions = async (
+  skillName,
+  skillScore,
+  interviewType
+) => {
   try {
     const friendPrompt = `
       Generate a friendly peer-to-peer interview scenario for ${skillName}.
@@ -62,7 +66,8 @@ const generateInterviewQuestions = async (skillName, skillScore, interviewType) 
       ]
     `;
 
-    const prompt = interviewType === 'friend' ? friendPrompt : professionalPrompt;
+    const prompt =
+      interviewType === "friend" ? friendPrompt : professionalPrompt;
     const model = genAI.getGenerativeModel({
       model: "gemini-1.5-flash",
       generationConfig: {
@@ -77,47 +82,39 @@ const generateInterviewQuestions = async (skillName, skillScore, interviewType) 
     // More robust JSON cleaning
     const cleanJsonString = responseText
       // Remove markdown code blocks
-      .replace(/```json/g, '')
-      .replace(/```/g, '')
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
       // Remove any text before first [ or {
-      .replace(/^[^\[{]*/, '')
+      .replace(/^[^\[{]*/, "")
       // Remove any text after last ] or }
-      .replace(/[^\]}]*$/, '');
+      .replace(/[^\]}]*$/, "");
 
     try {
       const questions = JSON.parse(cleanJsonString);
 
       if (!Array.isArray(questions) || questions.length !== 5) {
-        throw new Error("AI did not return exactly 5 questions in array format");
+        throw new Error(
+          "AI did not return exactly 5 questions in array format"
+        );
       }
 
       return questions;
     } catch (parseError) {
-      console.error("JSON Parsing Failed:", {
-        originalResponse: responseText,
-        cleanedJson: cleanJsonString,
-        error: parseError.message
-      });
-      throw new Error(`Failed to parse AI response. Please try again. Error: ${parseError.message}`);
+      throw new Error(
+        `Failed to parse AI response. Please try again. Error: ${parseError.message}`
+      );
     }
   } catch (error) {
-    console.error("Question Generation Error:", {
-      skillName,
-      skillScore,
-      interviewType,
-      error: error.message,
-      stack: error.stack
-    });
     throw new Error(`Question generation failed: ${error.message}`);
   }
 };
 
 const evaluateFullInterview = async (interviewData) => {
   try {
-    const isFriendMode = interviewData.interviewType === 'friend';
-    
+    const isFriendMode = interviewData.interviewType === "friend";
+
     const prompt = `
-      Evaluate this ${isFriendMode ? 'peer practice' : 'technical'} interview.
+      Evaluate this ${isFriendMode ? "peer practice" : "technical"} interview.
       Skill: ${interviewData.skill}
       Skill Level: ${interviewData.skillScore}/100
       
@@ -129,7 +126,7 @@ const evaluateFullInterview = async (interviewData) => {
         "overallScore": 0-100,
         "feedback": "Concise overall feedback",
         ${
-          isFriendMode 
+          isFriendMode
             ? `"keyPointsCovered": ["list", "of", "covered", "points"],
               "keyPointsMissed": ["list", "of", "missed", "points"],
               "followUpSuggestions": ["suggested", "follow", "ups"]`
@@ -158,11 +155,11 @@ const evaluateFullInterview = async (interviewData) => {
       Return ONLY this JSON object with no additional text.
     `;
 
-    const model = genAI.getGenerativeModel({ 
+    const model = genAI.getGenerativeModel({
       model: "gemini-1.5-flash",
       generationConfig: {
-        responseMimeType: "application/json"
-      }
+        responseMimeType: "application/json",
+      },
     });
 
     const result = await model.generateContent(prompt);
@@ -170,49 +167,38 @@ const evaluateFullInterview = async (interviewData) => {
     const responseText = response.text().trim();
 
     try {
-      const jsonStart = responseText.indexOf('{');
-      const jsonEnd = responseText.lastIndexOf('}') + 1;
+      const jsonStart = responseText.indexOf("{");
+      const jsonEnd = responseText.lastIndexOf("}") + 1;
       const jsonString = responseText.slice(jsonStart, jsonEnd);
-      
+
       const evaluation = JSON.parse(jsonString);
-      
+
       // Validate evaluation structure
       const requiredFields = [
-        'overallScore', 
-        'feedback', 
-        'detailedFeedback',
-        ...(isFriendMode 
-          ? ['keyPointsCovered', 'keyPointsMissed'] 
-          : ['technicalAccuracy', 'problemSolvingScore'])
+        "overallScore",
+        "feedback",
+        "detailedFeedback",
+        ...(isFriendMode
+          ? ["keyPointsCovered", "keyPointsMissed"]
+          : ["technicalAccuracy", "problemSolvingScore"]),
       ];
-      
-      requiredFields.forEach(field => {
+
+      requiredFields.forEach((field) => {
         if (!(field in evaluation)) {
           throw new Error(`Evaluation missing required field: ${field}`);
         }
       });
-      
+
       return evaluation;
-      
     } catch (parseError) {
-      console.error("Failed to parse evaluation:", {
-        responseText,
-        error: parseError.message
-      });
       throw new Error(`Failed to parse evaluation: ${parseError.message}`);
     }
-    
   } catch (error) {
-    console.error("Interview Evaluation Failed:", {
-      interviewData,
-      error: error.message,
-      stack: error.stack
-    });
     throw new Error(`Evaluation failed: ${error.message}`);
   }
 };
 
 module.exports = {
   generateInterviewQuestions,
-  evaluateFullInterview
+  evaluateFullInterview,
 };

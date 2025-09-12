@@ -72,14 +72,8 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
     (state: RootState) => state.aiInterview
   );
 
-  console.log(questions);
-
   const toggleCamera = () => setVideoEnabled((v) => !v);
   const toggleMic = () => setAudioEnabled((a) => !a);
-
-  console.log(questions);
-
-  console.log(candidateAnswers);
 
   const mockQuestions = [
     {
@@ -177,7 +171,6 @@ const InterviewerPanel = ({ sessionId, role }: Props) => {
         const data = JSON.parse(textData);
 
         if (data.type === "answer") {
-          console.log("Received answer:", data.payload);
           // Update your state here to show the answer
           setCandidateAnswers((prev) => ({
             ...prev,

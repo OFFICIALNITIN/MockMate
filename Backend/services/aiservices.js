@@ -64,13 +64,10 @@ const generateQuestions = async (skillName) => {
 
     const result = await model.generateContent(prompt);
 
-    console.log(result.response.text()); // Debug: Check the raw output
-
     const questions = JSON.parse(result.response.text()); // Ensure correct JSON parsing
 
     return questions;
   } catch (error) {
-    console.error("Error generating questions:", error.message);
     throw new Error("Failed to generate questions.");
   }
 };

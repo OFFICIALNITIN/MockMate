@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/axios";
 
 // interface UserResponse {
 //   message: string;
@@ -11,14 +11,12 @@ import axios from "axios";
 // }
 
 export const signin = async (username: string, password: string) => {
-  const response = await axios.post("/api/auth/signin", { username, password });
-  console.log(response);
+  const response = await api.post("/api/auth/signin", { username, password });
   return response;
 };
 
 export const signup = async (email: string) => {
-  console.log(email);
-  await axios.post("/api/auth/signup", { email });
+  await api.post("/api/auth/signup", { email });
 };
 
 export const verifyOtpAndRegister = async (
@@ -28,21 +26,12 @@ export const verifyOtpAndRegister = async (
   name: string,
   password: string
 ) => {
-  try {
-    console.log("calling api");
-    const response = await axios.post("/api/auth/verify-otp", {
-      email,
-      otp,
-      username,
-      name,
-      password,
-    });
-    return response.data;
-  } catch (error: any) {
-    console.log(
-      "Error in verify otp and register:",
-      error.response.data || error.message
-    );
-    throw error;
-  }
+  const response = await api.post("/api/auth/verify-otp", {
+    email,
+    otp,
+    username,
+    name,
+    password,
+  });
+  return response.data;
 };

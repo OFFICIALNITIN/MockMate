@@ -38,11 +38,7 @@ const seedUserProgress = async () => {
 
     await UserProgress.deleteMany({});
     await UserProgress.insertMany(userProgressData);
-
-    console.log("User progress data seeded successfully!");
-    process.exit();
   } catch (error) {
-    console.error("Error seeding user progress data:", error);
     process.exit(1);
   }
 };

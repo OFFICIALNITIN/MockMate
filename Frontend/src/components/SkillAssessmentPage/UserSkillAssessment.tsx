@@ -27,7 +27,7 @@ const UserSkillAssessment = () => {
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showTimeWarning, setShowTimeWarning] = useState(false);
-  console.log(verified);
+
   const { assessment, startTime } = useSelector(
     (state: RootState) => state.skills
   );
@@ -35,12 +35,9 @@ const UserSkillAssessment = () => {
   const currentQuestionIndex = assessment.currentQuestionIndex;
   const userAnswer = assessment.userAnswer;
 
-  console.log(userAnswer);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { toast } = useToast();
-  console.log(userId, skill);
 
   useEffect(() => {
     if (startTime) {
@@ -84,7 +81,7 @@ const UserSkillAssessment = () => {
         dispatch(startAssessmentRequest());
         try {
           const res = await startAssessment(skill, userId);
-          console.log("Assessment started:", res);
+
           const formatedQuestions = res.questions.map((q: any) => ({
             difficulty: q.difficulty,
             questionText: q.questionText,
@@ -196,7 +193,7 @@ const UserSkillAssessment = () => {
           className: "bg-green-600 text-white font-semibold",
         });
       }
-      console.log(res);
+
       const score = res?.score;
       dispatch(setAssessmentScore(score));
     } catch (error: any) {

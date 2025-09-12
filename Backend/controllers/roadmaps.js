@@ -6,9 +6,7 @@ const UserProgress = require("../models/UserProgress");
 exports.getRoadmap = async (req, res) => {
   try {
     const { role_id } = req.params;
-    console.log(role_id);
     const { user_id } = req.query; // Pass user_id as a query parameter
-    console.log(user_id);
 
     const cleanUserId = user_id.trim(); // Removes spaces, newlines
 
@@ -20,7 +18,6 @@ exports.getRoadmap = async (req, res) => {
       .populate("skill_id")
       .sort({ step_order: 1 });
 
-    console.log(roadmap);
     // Fetch user progress for the skills in the roadmap
     const userProgress = await UserProgress.find({
       user_id,
@@ -42,7 +39,6 @@ exports.getRoadmap = async (req, res) => {
     res.json(roadmapWithProgress);
   } catch (error) {
     res.status(500).json({ message: "Error fetching roadmap", error });
-    console.log(error);
   }
 };
 
@@ -51,7 +47,6 @@ exports.updateProgress = async (req, res) => {
   try {
     const { role_id } = req.params;
     const { user_id, skill_id, status, roadmap_id, topic_index } = req.body;
-    console.log(req.body)
 
     // 1. Update or create user progress (existing behavior)
     const progress = await UserProgress.findOneAndUpdate(
@@ -74,8 +69,10 @@ exports.updateProgress = async (req, res) => {
     roadmap.topics[index].isCompleted = status;
 
     // 3. Recalculate progress based on completed topics
-    const completedCount = roadmap.topics.filter(t => t.isCompleted).length;
-    roadmap.progress = Math.round((completedCount / roadmap.topics.length) * 100);
+    const completedCount = roadmap.topics.filter((t) => t.isCompleted).length;
+    roadmap.progress = Math.round(
+      (completedCount / roadmap.topics.length) * 100
+    );
 
     roadmap.updatedAt = Date.now();
     await roadmap.save();
@@ -84,11 +81,9 @@ exports.updateProgress = async (req, res) => {
       message: "Progress updated successfully",
       userProgress: progress,
       roadmapProgress: roadmap.progress,
-      roadmap
+      roadmap,
     });
-
   } catch (error) {
-    console.error("Error updating progress:", error);
     res.status(500).json({ message: "Error updating progress", error });
   }
 };

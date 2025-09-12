@@ -6,7 +6,6 @@ require("dotenv").config();
 mongoose.connect(process.env.MONGO_URI);
 
 mongoose.connection.once("open", () => {
-  console.log("Connected to MongoDB");
   seedRoles();
 });
 
@@ -40,7 +39,6 @@ async function seedRoles() {
             skillName,
             description: `${skillName} is a core skill for ${roleName}`,
           });
-          console.log(`Created skill :${skillName}`);
         }
 
         skillDocs.push(skill._id);
@@ -52,15 +50,10 @@ async function seedRoles() {
           roleName,
           recommendedSkills: skillDocs,
         });
-        console.log(`Created role: ${roleName}`);
-      } else {
-        console.log(`Role already exists: ${roleName}`);
       }
     }
-    console.log("✅ Seeding completed successfully!");
     mongoose.connection.close();
   } catch (error) {
-    console.error("❌ Error seeding roles and skills:", error);
     mongoose.connection.close();
   }
 }

@@ -10,7 +10,7 @@ interface PrivateRouteProps {
 const DashboardPrivateRoute = ({ children }: PrivateRouteProps) => {
   const user = useSelector((state: RootState) => state.auth.user);
   const { isProfileSetup } = useSelector((state: RootState) => state.users);
-  console.log(isProfileSetup);
+
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {

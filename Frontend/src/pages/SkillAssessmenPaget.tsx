@@ -18,23 +18,18 @@ const SkillAssessmentPage = () => {
   const { selectedSkills, selectedRoleId } = useSelector(
     (state: RootState) => state.roles
   );
-  console.log(selectedRoleId);
   const { userId } = useSelector((state: RootState) => state.auth.user);
   const { skills } = useSelector((state: RootState) => state.users);
   const [userSkills, setUserSkills] = useState([]);
-  console.log(userSkills);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleOnStartAssessment = (skill: string) => {
-    console.log(skill);
     if (selectedSkills) {
       const verified = true;
       dispatch(setSkills(selectedSkills));
       navigate(`/dashboard/assessment/${userId}/${skill}/${verified}`);
-    } else {
-      console.error("Role and Skills not found!");
     }
   };
 
@@ -46,7 +41,6 @@ const SkillAssessmentPage = () => {
     async function fetchUserSkills() {
       if (!userId) return;
       const response = await getUserSkills(userId);
-      console.log(response);
       setUserSkills(response.skills);
     }
 

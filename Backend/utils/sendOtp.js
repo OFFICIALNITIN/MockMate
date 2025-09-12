@@ -45,14 +45,11 @@ const sendOtp = async (toEmail, otp) => {
     const result = await poller.pollUntilDone();
 
     if (result.status === KnownEmailSendStatus.Succeeded) {
-      console.log("Email sent successfully");
       return { success: true, messageId: result.id };
     } else {
-      console.error("Failed to send email:", result.error);
       return { success: false, error: result.error };
     }
   } catch (error) {
-    console.error("Error sending email:", error);
     return { success: false, error: error.message };
   }
 };

@@ -20,11 +20,10 @@ const AISetup = () => {
   const [userSkills, setUserSkills] = useState([]);
 
   const { userId } = useSelector((state: RootState) => state.users);
-  console.log(userId);
 
   const handleStartInterview = async () => {
     const action = await dispatch(fetchToken(`room-${Date.now()}`));
-    console.log(action);
+
     if (fetchToken.fulfilled.match(action)) {
       navigate(`/dashboard/ai-interview?skillId=${skill}`);
     }
@@ -44,8 +43,6 @@ const AISetup = () => {
 
     fetch();
   }, [userId]);
-
-  console.log(userSkills);
 
   return (
     <div className="max-w-6xl w-full mx-auto p-6">

@@ -4,7 +4,6 @@ const Skill = require("../models/Skills");
 const updateUserInfo = async (req, res) => {
   const { userId, college, year, branch, fullName, email, skills, role } =
     req.body;
-  console.log(req.body);
   try {
     const user = await User.findById(userId);
 
@@ -67,10 +66,10 @@ const updateOnlineStatus = async (req, res) => {
       { new: true }
     );
 
-    res.json({ 
+    res.json({
       message: "Status updated successfully",
       isOnline: user.isOnline,
-      peerId: user.peerId
+      peerId: user.peerId,
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -89,15 +88,9 @@ const addFriend = async (req, res) => {
     }
 
     // Add friend to both users' friend lists
-    await User.findByIdAndUpdate(
-      userId,
-      { $addToSet: { friends: friendId } }
-    );
+    await User.findByIdAndUpdate(userId, { $addToSet: { friends: friendId } });
 
-    await User.findByIdAndUpdate(
-      friendId,
-      { $addToSet: { friends: userId } }
-    );
+    await User.findByIdAndUpdate(friendId, { $addToSet: { friends: userId } });
 
     res.json({ message: "Friend added successfully" });
   } catch (error) {
@@ -108,8 +101,10 @@ const addFriend = async (req, res) => {
 const getFriends = async (req, res) => {
   try {
     const userId = req.user.id;
-    const user = await User.findById(userId)
-      .populate("friends", "username profileImage isOnline peerId");
+    const user = await User.findById(userId).populate(
+      "friends",
+      "username profileImage isOnline peerId"
+    );
 
     res.json(user.friends);
   } catch (error) {
@@ -124,5 +119,3 @@ module.exports = {
   addFriend,
   getFriends,
 };
-
-

@@ -24,9 +24,9 @@ const SetupFriendInterview = () => {
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [friendLink, setFriendLink] = useState("");
-  const { username , userId} = useSelector((state: RootState) => state.users);
+  const { username, userId } = useSelector((state: RootState) => state.users);
   const navigate = useNavigate();
-  const dispatch = useAppDispatch()
+  const dispatch = useAppDispatch();
 
   const handleGenerateLink = () => {
     const sessionId = uuidv4();
@@ -41,7 +41,7 @@ const SetupFriendInterview = () => {
       setTimeout(() => setCopied(false), 2000);
     }
   };
-  console.log(role);
+
   const handleJoinInterview = () => {
     if (!role) return alert("Please select a role!");
 
@@ -49,9 +49,7 @@ const SetupFriendInterview = () => {
       // extract sessionId and peerId from pasted link
       const url = new URL(friendLink);
       const sessionId = url.searchParams.get("sessionId");
-      const skillId  = url.searchParams.get("skillId");
-
-      console.log(username);
+      const skillId = url.searchParams.get("skillId");
 
       if (!sessionId || !skillId) {
         return alert("Invalid invite link!");
@@ -64,14 +62,14 @@ const SetupFriendInterview = () => {
       );
     } else {
       // interviewee: already generated sessionId and peerId
-      console.log(username);
+
       if (!inviteLink) {
         return alert("Please generate an invite link!");
       }
 
       const url = new URL(inviteLink);
       const sessionId = url.searchParams.get("sessionId");
-      const skillId  = url.searchParams.get("skillId");
+      const skillId = url.searchParams.get("skillId");
       // gets the ID after /interview/
 
       navigate(
@@ -87,20 +85,16 @@ const SetupFriendInterview = () => {
       if (!userId) return;
       try {
         const res = await getUserSkills(userId);
-        setUserSkills(res.skills);;
-        console.log(res);
+        setUserSkills(res.skills);
       } catch (error) {
         console.log(error);
       }
     };
-    
-    if(role === "interviewee"){
 
+    if (role === "interviewee") {
       fetch();
     }
-  }, [userId,role]);
-
-  console.log(selectedSkill)
+  }, [userId, role]);
 
   const handleAddSkill = (value: string) => {
     setSelectedSkill(value);
@@ -159,10 +153,7 @@ const SetupFriendInterview = () => {
       {role == "interviewee" && (
         <div className=" bg-white w-full h-auto p-7 border-2 border-gray-200 rounded-xl mt-6">
           <h2 className="text-2xl font-semibold">Interview Details</h2>
-          <p className="text-gray-500 mb-5">
-            Select skill for the interview
-          </p>
-
+          <p className="text-gray-500 mb-5">Select skill for the interview</p>
 
           <div className="mb-4">
             <Label className="block font-medium mb-1">Select skill</Label>
@@ -176,7 +167,9 @@ const SetupFriendInterview = () => {
             </SelectTrigger>
             {userSkills.map((skill) => (
               <SelectContent>
-                <SelectItem value={skill?.skillId}>{skill?.skillName}</SelectItem>
+                <SelectItem value={skill?.skillId}>
+                  {skill?.skillName}
+                </SelectItem>
               </SelectContent>
             ))}
           </Select>

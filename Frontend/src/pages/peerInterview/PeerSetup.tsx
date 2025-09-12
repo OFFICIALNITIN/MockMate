@@ -64,14 +64,12 @@ const PeerSetup = () => {
   const { Peers, isLoading, role, sentRequests, receivedRequests } =
     useSelector((state: RootState) => state.interviewRequests);
 
-  console.log(Peers);
   useEffect(() => {
     const fetch = async () => {
       try {
         if (!userId) return;
         const res = await getUserSkills(userId);
         setUserSkills(res.skills);
-        console.log(res);
       } catch (error) {
         console.log(error);
       }
@@ -179,8 +177,6 @@ const PeerSetup = () => {
       sendRequest({ from: userId, to: peerId, skillId: selectedSkillId })
     );
   };
-
-  console.log(sentRequests);
 
   return (
     <div className="flex-1 overflow-auto">

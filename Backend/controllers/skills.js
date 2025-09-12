@@ -2,7 +2,6 @@ const User = require("../models/User");
 
 const getSkills = async (req, res) => {
   const { userId } = req.params;
-  console.log(req);
   try {
     const user = await User.findById(userId).populate(
       "skills.skill",
@@ -29,7 +28,6 @@ const removeSkill = async (req, res) => {
   try {
     const { userId } = req.params;
     const { skillId } = req.query;
-    console.log(skillId, userId);
 
     const updatedUser = await User.findByIdAndUpdate(
       userId,
@@ -45,7 +43,6 @@ const removeSkill = async (req, res) => {
       user: updatedUser,
     });
   } catch (error) {
-    console.error("Error removing skill", error);
     return res.status(500).json({ message: "Inter Server Error" });
   }
 };

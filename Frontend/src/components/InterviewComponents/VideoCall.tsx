@@ -124,10 +124,6 @@ const VideoCall: React.FC<Props> = ({
               publication: RemoteTrackPublication,
               participant: RemoteParticipant
             ) => {
-              console.log(
-                `Track subscribed: ${track.kind} from ${participant.identity}`
-              );
-
               if (track.kind === "video" && remoteVideoRef.current) {
                 track.attach(remoteVideoRef.current);
               } else if (track.kind === "audio") {
@@ -148,8 +144,6 @@ const VideoCall: React.FC<Props> = ({
           liveKitRoom.on(
             RoomEvent.ParticipantConnected,
             (participant: RemoteParticipant) => {
-              console.log(`Participant connected: ${participant.identity}`);
-
               // Check for existing tracks that might already be published
               setTimeout(() => {
                 participant.trackPublications.forEach((publication) => {
@@ -184,9 +178,6 @@ const VideoCall: React.FC<Props> = ({
               publication: RemoteTrackPublication,
               participant: RemoteParticipant
             ) => {
-              console.log(
-                `Track unsubscribed: ${track.kind} from ${participant.identity}`
-              );
               if (track.kind === "video" && remoteVideoRef.current) {
                 track.detach(remoteVideoRef.current);
               }
@@ -194,21 +185,14 @@ const VideoCall: React.FC<Props> = ({
           );
 
           // Handle participant disconnections
-          liveKitRoom.on(
-            RoomEvent.ParticipantDisconnected,
-            (participant: RemoteParticipant) => {
-              console.log(`Participant disconnected: ${participant.identity}`);
-            }
-          );
+          liveKitRoom.on(RoomEvent.ParticipantDisconnected);
 
           // Handle connection state changes
           liveKitRoom.on(RoomEvent.Connected, () => {
-            console.log("Room connected successfully");
             setIsConnected(true);
           });
 
           liveKitRoom.on(RoomEvent.Disconnected, () => {
-            console.log("Room disconnected");
             setIsConnected(false);
           });
 
@@ -245,9 +229,6 @@ const VideoCall: React.FC<Props> = ({
         // Check for existing participants and their tracks
         setTimeout(() => {
           liveKitRoom.remoteParticipants.forEach((participant) => {
-            console.log(
-              `Checking existing participant: ${participant.identity}`
-            );
             participant.trackPublications.forEach((publication) => {
               if (publication.isSubscribed && publication.track) {
                 const track = publication.track as RemoteTrack;

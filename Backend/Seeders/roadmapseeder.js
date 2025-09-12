@@ -41,11 +41,7 @@ const seedRoadmap = async () => {
 
     await Roadmap.deleteMany({});
     await Roadmap.insertMany(roadmapData);
-
-    console.log("Roadmap data seeded successfully!");
-    process.exit();
   } catch (error) {
-    console.error("Error seeding roadmap data:", error);
     process.exit(1);
   }
 };

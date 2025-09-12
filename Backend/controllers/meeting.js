@@ -27,11 +27,8 @@ const getToken = async (req, res) => {
 
     const jwtToken = await token.toJwt();
 
-    console.log(jwtToken);
-
     res.json({ token: jwtToken, roomId: roomId });
   } catch (error) {
-    console.error("Error generating LiveKit token:", error);
     res.status(500).json({ error: "Failed to generate token" });
   }
 };
@@ -44,7 +41,6 @@ const getToken = async (req, res) => {
 
 //     res.json({ roomId });
 //   } catch (error) {
-//     console.error("Error creating LiveKit room:", error);
 //     res.status(500).json({ error: "Failed to create room" });
 //   }
 // };
@@ -57,7 +53,6 @@ const getToken = async (req, res) => {
 //     // Assume validation is successful (you can enhance this with API checks if needed)
 //     res.json({ isValid: true, meetingId });
 //   } catch (error) {
-//     console.error("Error validating meeting:", error);
 //     res.status(500).json({ error: "Failed to validate meeting" });
 //   }
 // };
