@@ -64,16 +64,20 @@ const SignUp = () => {
   });
 
   const onSubmit = async (data: SignUpFormData) => {
+    console.log("SignUp onSubmit called with data:", data);
     setFormData(data);
     dispatch(signupRequest());
     try {
-      await signup(data.email);
+      console.log("Calling signup API...");
+      await signup(data.email, data.username, data.password);
+      console.log("Signup successful");
       dispatch(signupSuccess());
       toast({
         description: `OTP sent successfully on ${data.email}`,
         className: "bg-green-600 text-white font-semibold",
       });
     } catch (error) {
+      console.error("Signup failed:", error);
       const axiosError = error as AxiosError<ErrorResponse>;
       const errorMessage =
         (axiosError.response?.data?.error as string) || "Signup failed";

@@ -5,21 +5,15 @@ import mkcert from "vite-plugin-mkcert";
 
 export default defineConfig({
   plugins: [react(), mkcert()],
-  server: {
-    https: true,
-    host: true,
-    proxy: {
-      "/api": {
-        target: "https://mockmate-r9co.onrender.com",
-        changeOrigin: true,
-      },
-      // "/peerjs": {
-      //   target: "http://localhost:5000",
-      //   changeOrigin: true,
-      //   ws: true,
-      // },
-    },
-  },
+  // server: {
+  //   host: true,
+  //   proxy: {
+  //     "/api": {
+  //       target: "https://mockmate-r9co.onrender.com",
+  //       changeOrigin: true,
+  //     },
+  //   },
+  // },
 
   resolve: {
     alias: {

@@ -7,11 +7,7 @@ let otpStore = {}; // Temporary storage for OTPs
 
 // 1. User Signup & Send OTP
 const signupUser = async (req, res) => {
-  const { username, email, password } = req.body;
-
-  if (!email || !username || !password) {
-    return res.status(400).json({ error: "All fields are required!" });
-  }
+  const { email } = req.body;
 
   try {
     // Check if the email is already in use

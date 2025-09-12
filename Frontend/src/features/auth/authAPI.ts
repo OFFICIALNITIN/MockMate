@@ -15,8 +15,28 @@ export const signin = async (username: string, password: string) => {
   return response;
 };
 
-export const signup = async (email: string) => {
-  await api.post("/api/auth/signup", { email });
+export const signup = async (
+  email: string,
+  username: string,
+  password: string
+) => {
+  console.log("Making signup API call with:", {
+    email,
+    username,
+    password: "***",
+  });
+  try {
+    const response = await api.post("/api/auth/signup", {
+      email,
+      username,
+      password,
+    });
+    console.log("Signup API response:", response);
+    return response;
+  } catch (error) {
+    console.error("Signup API error:", error);
+    throw error;
+  }
 };
 
 export const verifyOtpAndRegister = async (
