@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import axios from "axios";
+
 
 export const UpdateUserData = async (
   userId: string,
@@ -46,7 +46,7 @@ export const updateUser = async (
   branch: string,
   fullName: string,
   email: string,
-  skills: string,
+  skills: string[],
   role: string
 ) => {
   try {

@@ -82,7 +82,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", function (next) {
-  this.skillCount = this.skills.lengthl;
+  this.skillCount = this.skills.length;
   next();
 });
 

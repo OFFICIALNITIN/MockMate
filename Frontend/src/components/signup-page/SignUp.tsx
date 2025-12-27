@@ -27,6 +27,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 interface ErrorResponse {
   error: string;
@@ -35,11 +36,11 @@ interface ErrorResponse {
 const signUpSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   name: z.string().min(2, "Full name must be at least 2 characters"),
-  email: z.string().email("Invalid email addresss"),
+  email: z.string().email("Invalid email address"),
   password: z
     .string()
     .min(6, "Password must be at least 6 characters")
-    .regex(/[A-Z]/, "Password must be contain at least one uppercase letter")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
     .regex(/\d/, "Password must contain at least one number"),
 });
@@ -130,9 +131,12 @@ const SignUp = () => {
   return (
     <section className="bg-gray-100 flex flex-row h-screen items-center justify-center   ">
       {!otpSent ? (
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
           className="flex  w-[70%] h-[598px] overflow-hidden rounded-3xl  
-        border-[#699FF1]"
+        border-[#699FF1] bg-white shadow-xl"
         >
           {/* left Panel */}
           <div
@@ -140,12 +144,24 @@ const SignUp = () => {
           border-2 border-[#699FF1]
           "
           >
-            <h1 className="text-3xl font-semibold text-black ">Sign Up</h1>
+            <motion.h1
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-3xl font-semibold text-black "
+            >
+              Sign Up
+            </motion.h1>
             <form
               onSubmit={handleSubmit(onSubmit)}
               className="mt-10 flex flex-col justify-center items-center "
             >
-              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+                className="relative w-[300px] h-auto flex flex-col items-start  mb-5"
+              >
                 <span className="absolute left-2 top-1/4 -translate-y-1/2">
                   <User />
                 </span>
@@ -155,7 +171,7 @@ const SignUp = () => {
                   placeholder="Username"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
                 />
                 <div className="h-5">
@@ -166,8 +182,13 @@ const SignUp = () => {
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 }}
+                className="relative w-[300px] h-auto flex flex-col items-start  mb-5"
+              >
                 <span className="absolute left-2 top-1/3 -translate-y-1/2">
                   <User />
                 </span>
@@ -177,7 +198,7 @@ const SignUp = () => {
                   placeholder="Full Name"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
                 />
                 <div className="h-5">
@@ -188,8 +209,13 @@ const SignUp = () => {
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 }}
+                className="relative w-[300px] h-auto flex flex-col items-start  mb-5"
+              >
                 <span className="absolute left-2 top-1/3 -translate-y-1/2">
                   <Mail />
                 </span>
@@ -199,7 +225,7 @@ const SignUp = () => {
                   placeholder="E-mail"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
                 />
                 <div className="h-5">
@@ -210,8 +236,13 @@ const SignUp = () => {
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="relative w-[300px] h-auto flex flex-col items-start  mb-10">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.6 }}
+                className="relative w-[300px] h-auto flex flex-col items-start  mb-10"
+              >
                 <span className="absolute left-3 top-1/3 -translate-y-1/2">
                   <Lock />
                 </span>
@@ -221,7 +252,7 @@ const SignUp = () => {
                   placeholder="password"
                   className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
                 />
                 <div className="h-5">
@@ -232,12 +263,16 @@ const SignUp = () => {
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="w-[248px] flex flex-row items-center justify-center">
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-[248px] flex flex-row items-center justify-center"
+              >
                 <Button type="submit" disabled={loading} variant="login">
                   {loading ? "Sending OTP..." : "Sign up"}
                 </Button>
-              </div>
+              </motion.div>
             </form>
             <div className="mt-6 w-full flex items-center justify-center">
               <span className="h-[1px] w-1/4 bg-gray-300"></span>
@@ -261,7 +296,7 @@ const SignUp = () => {
               className="w-[520px] h-[596px]"
             />
           </div>
-        </div>
+        </motion.div>
       ) : (
         <div className="flex items-center justify-center min-h-screen bg-gray-100">
           <Card className="w-full max-w-md">

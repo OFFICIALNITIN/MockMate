@@ -8,7 +8,7 @@ import SkillAssessment from "./SkillAssessment";
 import UserSkillAssessment from "@/components/SkillAssessmentPage/UserSkillAssessment";
 import DashboardPrivateRoute from "@/components/DashboardPrivateRoute";
 import ManageProfile from "./ManageProfile";
-import SkillAssessmentPage from "./SkillAssessmenPaget";
+import SkillAssessmentPage from "./SkillAssessmentPage";
 import RoadmapPage from "./RoadmapPage";
 import AISetup from "./aiInterview/AISetup";
 import AIinterview from "./aiInterview/AIinterview";

@@ -17,10 +17,11 @@ import {
   updateIsProfileSetup,
   updateUserSuccess,
 } from "@/features/user/userSlice";
+import { motion } from "framer-motion";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
-  password: z.string().min(6, "Password must be least 6 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -82,7 +83,7 @@ const LoginPage = () => {
         className: "bg-green-600 text-white font-semibold",
       });
       setTimeout(() => {
-        navigate("/");
+        navigate("/dashboard");
       }, 1000);
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -97,9 +98,12 @@ const LoginPage = () => {
   };
   return (
     <section className="bg-gray-100 flex h-screen justify-center items-center  ">
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
         className="flex  w-[85%] h-[475px]   max-w-4xl overflow-hidden rounded-3xl  
-      border-[#699FF1]"
+      border-[#699FF1] bg-white shadow-xl"
       >
         {/* left Panel */}
         <div
@@ -107,14 +111,24 @@ const LoginPage = () => {
         border-2 border-[#699FF1]
         "
         >
-          <h1 className="text-3xl font-semibold text-black ">
+          <motion.h1
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-3xl font-semibold text-black "
+          >
             Welcome back 👋
-          </h1>
+          </motion.h1>
           <form
             onSubmit={handleSubmit(onsubmit)}
             className="mt-10 flex flex-col justify-center items-center "
           >
-            <div className="relative w-[300px] h-auto flex flex-col items-start  mb-5">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+              className="relative w-[300px] h-auto flex flex-col items-start  mb-5"
+            >
               <span className="absolute left-3 top-1/3 -translate-y-1/2">
                 <User />
               </span>
@@ -124,7 +138,7 @@ const LoginPage = () => {
                 placeholder="username"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
               />
               <div className="h-5">
@@ -135,8 +149,13 @@ const LoginPage = () => {
                   </p>
                 )}
               </div>
-            </div>
-            <div className="relative w-[300px] h-auto flex flex-col items-start  mb-10">
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+              className="relative w-[300px] h-auto flex flex-col items-start  mb-10"
+            >
               <span className="absolute left-3 top-1/3 -translate-y-1/2">
                 <Lock />
               </span>
@@ -146,7 +165,7 @@ const LoginPage = () => {
                 placeholder="password"
                 className="w-[248px] h-[29px] rounded-xl border-2 border-[#4A97FD] bg-[#85BCFC] bg-opacity-[50%] pl-10 py-4 
                 shadow-sm focus:outline-none 
-                text-black placeholder:text-black 
+                text-black placeholder:text-black transition-all hover:bg-opacity-70 focus:bg-opacity-70
                 "
               />
               <div className="h-5">
@@ -157,12 +176,16 @@ const LoginPage = () => {
                   </p>
                 )}
               </div>
-            </div>
-            <div className="w-[248px] flex flex-row items-center justify-center">
+            </motion.div>
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="w-[248px] flex flex-row items-center justify-center"
+            >
               <Button type="submit" variant="login">
                 Login
               </Button>
-            </div>
+            </motion.div>
           </form>
           <div className="mt-6 w-full flex items-center justify-center">
             <span className="h-[1px] w-1/4 bg-gray-300"></span>
@@ -182,7 +205,7 @@ const LoginPage = () => {
         <div className=" w-1/2 flex items-center  ">
           <img src="Frame.png" alt="MockMate" className="w-[450px] h-[480px]" />
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

@@ -11,10 +11,17 @@ import { RootState } from "@/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+import { updateUser } from "@/features/user/userAPI";
+import { toast } from "@/hooks/use-toast";
+
 const SkillSetup = () => {
   const { currentStep } = useSelector((state: RootState) => state.skills);
-  const { recommendedSkills, selectedSkills, loading } = useSelector(
+  const { recommendedSkills, selectedSkills, loading, selectedRoleId } = useSelector(
     (state: RootState) => state.roles
+  );
+  
+  const { userId, name, email, college, year, branch, roleId } = useSelector(
+    (state: RootState) => state.users
   );
 
   const dispatch = useDispatch();
@@ -50,7 +57,30 @@ const SkillSetup = () => {
     navigate("/dashboard/setup-profile");
   };
 
-  const handleOnClickNext = () => {
+  const handleOnClickNext = async () => {
+    const effectiveRoleId = roleId || selectedRoleId;
+    
+    if (userId && effectiveRoleId) {
+      try {
+         await updateUser(
+          userId,
+          college || "",
+          year || "",
+          branch || "",
+          name || "",
+          email || "",
+          selectedSkills,
+          effectiveRoleId
+        );
+      } catch (error) {
+        console.error("Failed to save skills:", error);
+        toast({
+          variant: "destructive",
+          description: "Failed to save selected skills, but proceeding...",
+        });
+      }
+    }
+    
     dispatch(nextStep());
     dispatch(updateUserSkills(selectedSkills));
     navigate("/dashboard/skillsAssessment");

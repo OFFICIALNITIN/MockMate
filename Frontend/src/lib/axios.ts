@@ -1,10 +1,14 @@
 import axios from "axios";
 
-const baseURL = "https://mockmate-r9co.onrender.com";
+// const baseURL = "https://mockmate-r9co.onrender.com";
+// const baseURL = "http://localhost:5000";
 
 const api = axios.create({
-  baseURL,
-  withCredentials: true, // if you use cookies/sessions
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export default api;

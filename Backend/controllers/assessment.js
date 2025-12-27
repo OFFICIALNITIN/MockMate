@@ -1,11 +1,9 @@
 const generateQuestions = require("../services/aiservices");
-("../models/User");
 const Skill = require("../models/Skills");
 const User = require("../models/User");
 
 const startAssessment = async (req, res) => {
   const { skillName, userId } = req.body;
-
   //Checking for existing assessment
   if (req.session.assessment?.skillName === skillName) {
     return res.status(200).json({
@@ -19,9 +17,7 @@ const startAssessment = async (req, res) => {
     if (!skill) {
       return res.status(404).json({ error: "Skill not found" });
     }
-
     const questions = await generateQuestions(skillName);
-
     // Store questions in the session
     req.session.assessment = {
       skillName,
@@ -177,10 +173,10 @@ const calculateSkillLevel = (percentage) => {
 
 const updateUserSkill = async (userId, skillName, level, percentage) => {
   const user = await User.findById(userId);
-  if (!user) return res.status(404).json({ error: "User not found!" });
+  if (!user) throw new Error("User not found!");
 
   const skill = await Skill.findOne({ skillName });
-  if (!skill) return res.status(404).json({ error: "Skill not found!" });
+  if (!skill) throw new Error("Skill not found!");
 
   const existingSkill = user.skills.find(
     (s) => s.skill.toString() === skill._id.toString()
@@ -192,7 +188,7 @@ const updateUserSkill = async (userId, skillName, level, percentage) => {
       {
         $push: {
           skills: {
-            skillId: skill._id.toString(),
+            skill: skill._id.toString(),
             skillName: skill.skillName,
             level,
             progress: 0,
