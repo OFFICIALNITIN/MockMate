@@ -69,7 +69,7 @@ const generateInterviewQuestions = async (
     const prompt =
       interviewType === "friend" ? friendPrompt : professionalPrompt;
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-pro",
       generationConfig: {
         responseMimeType: "application/json",
       },
@@ -156,7 +156,7 @@ const evaluateFullInterview = async (interviewData) => {
     `;
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-pro",
       generationConfig: {
         responseMimeType: "application/json",
       },
