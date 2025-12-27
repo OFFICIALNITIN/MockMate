@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import api from "@/lib/axios";
 
 interface InterviewState {
   token: string | null;
@@ -20,7 +20,7 @@ const initialState: InterviewState = {
 export const fetchToken = createAsyncThunk(
   "interview/fetchToken",
   async (roomId: string) => {
-    const response = await axios.post(`/api/meeting/getToken`, {
+    const response = await api.post(`/api/meeting/getToken`, {
       roomId,
       participantName: "Candidate",
     });

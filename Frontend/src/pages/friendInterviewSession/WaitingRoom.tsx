@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { fetchAIQuestions, addSkill } from "@/features/interview/interviewAI";
 import { RootState, useAppDispatch } from "@/store";
-import axios from "axios";
+import api from "@/lib/axios";
 import { createLocalTracks, Room, RoomEvent, LocalTrack } from "livekit-client";
 
 import { UserCircle2 } from "lucide-react";
@@ -58,7 +58,7 @@ const WaitingRoom = () => {
   //     }
 
   //     try {
-  //       const res = await axios.post("/api/meeting/getToken", {
+  //       const res = await api.post("/api/meeting/getToken", {
   //         roomId: sessionId,
   //         participantName,
   //       });

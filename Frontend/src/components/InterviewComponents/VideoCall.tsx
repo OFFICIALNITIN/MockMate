@@ -10,7 +10,7 @@ import {
   VideoPresets,
 } from "livekit-client";
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import api from "@/lib/axios";
 import VideoTile from "./VideoTitle";
 
 interface Props {
@@ -93,7 +93,7 @@ const VideoCall: React.FC<Props> = ({
 
     const connect = async () => {
       try {
-        const res = await axios.post("/api/meeting/getToken", {
+        const res = await api.post("/api/meeting/getToken", {
           roomId: sessionId,
           participantName:
             role.toLowerCase() === "interviewer"
